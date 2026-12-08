@@ -1,1 +1,17 @@
-[]
+[
+  {
+    "id": "49b59dad-833b-42b3-86a2-365306fddaea",
+    "owner": "ivansava0910-lang",
+    "task": "INFRA-ENV-ivansava0910-lang",
+    "branch": "feature/infra-ivansava0910-lang",
+    "paths": [
+      "docs/environment/ivansava0910-lang.md"
+    ],
+    "systems": [
+      "environment-ivansava0910-lang"
+    ],
+    "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
+    "created": "2026-12-08T19:37:57.411440+00:00",
+    "updated": "2026-12-08T19:37:57.411440+00:00"
+  }
+]
