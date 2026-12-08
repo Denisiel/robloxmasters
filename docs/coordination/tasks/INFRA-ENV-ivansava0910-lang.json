@@ -3,7 +3,7 @@
   "ai": "Antigravity/Claude",
   "status": "in_progress",
   "task": "INFRA-ENV-ivansava0910-lang",
-  "title": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
+  "title": "Report pushed (b5c6e56): rojo build/sourcemap OK on place copy, luau-lsp 24 -> ~8 real diagnostics with sourcemap. Studio sync/playtest and Miro pending.",
   "branch": "feature/infra-ivansava0910-lang",
   "systems": [
     "environment-ivansava0910-lang"
@@ -11,10 +11,10 @@
   "paths": [
     "docs/environment/ivansava0910-lang.md"
   ],
-  "updated": "2026-12-08T19:37:57.411440+00:00",
+  "updated": "2026-12-08T19:40:52.320000+00:00",
   "commit": "",
-  "progress": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
+  "progress": "Report pushed (b5c6e56): rojo build/sourcemap OK on place copy, luau-lsp 24 -> ~8 real diagnostics with sourcemap. Studio sync/playtest and Miro pending.",
   "blockers": [],
   "contracts": [],
-  "next_action": "Agree next stage with Denisiel (proposal: Rojo validation on a copy of place/bezdushnye.rbxl)"
+  "next_action": "Next: Studio+Rojo sync on place copy (needs user in Studio), Miro OAuth"
 }
