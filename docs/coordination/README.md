@@ -1,0 +1,5 @@
+# Coordination
+Run tools/coordination.py from your code checkout. Every operation clones latest coordination into an isolated temporary directory; push rejection discards only that temporary attempt and recalculates conflicts against latest remote (maximum 3 attempts). No force push.
+status reads statuses, tasks, messages and locks. reserve requires owner/task/branch/paths; include shared contracts and all dependent systems in --systems. progress refreshes your reservation. message creates a unique immutable message; recipient acknowledges through a new response referencing its ID. complete requires --branch --commit --handoff and checks the commit is published on that branch before releasing your reservation.
+Expired locks remain occupied. No background polling. Check at AGENTS.md checkpoints. All participants must obey this protocol; it is not a security boundary.
+Example: python tools/coordination.py reserve --owner Denisiel --task INFRA-002 --branch feature/infra-Denisiel --paths tools/example.py --systems infrastructure --text "Implement approved task"

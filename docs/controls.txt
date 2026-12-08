@@ -1,0 +1,8 @@
+Управление
+Ходьба: 22 студ/с; бег: 32 студ/с. Удерживайте LeftShift или RightShift.
+Скорости: Config.Movement. Клавиши по умолчанию: Config.Controls.
+Клиентский модуль InputBindings: get(action), set(action, keyNames), bind(action, callback).
+Пример для будущего меню: InputBindings.set("Sprint", {"LeftControl"}).
+Действия: Sprint, Dash, GrabLeft, GrabRight. При смене клавиши активное действие отменяется.
+Изменения пока действуют только в текущей сессии; сохранение настроек и меню ещё не реализованы.
+WASD на земле остаётся стандартным управлением Roblox.
