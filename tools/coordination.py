@@ -42,7 +42,9 @@ def main():
  repo=pathlib.Path(__file__).resolve().parents[1]; remote=git(repo,'remote','get-url','origin')
  for attempt in range(3):
   with tempfile.TemporaryDirectory(prefix='roblox-coord-') as td:
-   root=pathlib.Path(td)/'repo';git(repo,'clone','--quiet','--branch','coordination','--single-branch',remote,str(root))
+   root=pathlib.Path(td)/'repo';git(repo,'clone','--quiet','--filter=blob:none','--no-checkout','--branch','coordination','--single-branch',remote,str(root))
+   git(root,'sparse-checkout','set','docs/coordination')
+   git(root,'checkout','coordination')
    apply(root,a)
    if a.action=='status':return
    git(root,'add','docs/coordination');git(root,'commit','-m','[coordination] '+a.action+' '+a.task)
