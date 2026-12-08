@@ -1,1 +1,20 @@
-[]
+[
+  {
+    "id": "3d7af9a0-006d-4b1e-ac9f-d162b819f0e1",
+    "owner": "Denisiel",
+    "task": "INFRA-002",
+    "branch": "feature/infra-Denisiel",
+    "paths": [
+      "tools/coordination.py",
+      "tests/test_coordination.py",
+      "docs/CHANGELOG.md",
+      "docs/HANDOFF.md"
+    ],
+    "systems": [
+      "infrastructure"
+    ],
+    "reason": "Use partial clone and sparse checkout for coordination",
+    "created": "2026-12-08T19:31:35.503679+00:00",
+    "updated": "2026-12-08T19:31:35.503679+00:00"
+  }
+]
