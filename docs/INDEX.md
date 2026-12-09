@@ -12,3 +12,5 @@
 - [stage-1.md](stage-1.md)
 - [surfaces.md](surfaces.md)
 - [TZ_FULL.md](TZ_FULL.md)
+
+- [GDD 00–06 и Miro](gdd/SYNC.md)
