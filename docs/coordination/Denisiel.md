@@ -1,16 +1,24 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "GDD-033",
-  "title": "Documentation published; limitations and Miro links in docs/gdd/SYNC.md",
+  "status": "in_progress",
+  "task": "GDD-061",
+  "title": "Sync Q33-60 and voice decisions across GDD 02-07 and Miro. Documentation only.",
   "branch": "feature/gdd-Denisiel",
-  "systems": [],
-  "paths": [],
-  "updated": "2026-12-09T22:27:13.487372+00:00",
-  "commit": "5996489",
-  "progress": "Documentation published; limitations and Miro links in docs/gdd/SYNC.md",
+  "systems": [
+    "game-design-documentation"
+  ],
+  "paths": [
+    "docs/gdd",
+    "docs/INDEX.md",
+    "docs/MIRO_SYNC.md",
+    "docs/CHANGELOG.md",
+    "docs/HANDOFF.md"
+  ],
+  "updated": "2026-12-13T21:31:05.018922+00:00",
+  "commit": "",
+  "progress": "Sync Q33-60 and voice decisions across GDD 02-07 and Miro. Documentation only.",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel owns review and PR creation. Published docs/gdd and Miro sections 00-06; seven texts verified by readback. Original mockup in repository only; Miro local upload unavailable. PR-03 rounding discrepancy preserved. No gameplay changes."
+  "next_action": ""
 }

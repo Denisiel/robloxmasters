@@ -13,5 +13,24 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
+  },
+  {
+    "id": "6fbfc4b1-c769-4c38-8c84-b2d78dc5c802",
+    "owner": "Denisiel",
+    "task": "GDD-061",
+    "branch": "feature/gdd-Denisiel",
+    "paths": [
+      "docs/gdd",
+      "docs/INDEX.md",
+      "docs/MIRO_SYNC.md",
+      "docs/CHANGELOG.md",
+      "docs/HANDOFF.md"
+    ],
+    "systems": [
+      "game-design-documentation"
+    ],
+    "reason": "Sync Q33-60 and voice decisions across GDD 02-07 and Miro. Documentation only.",
+    "created": "2026-12-13T21:31:05.018922+00:00",
+    "updated": "2026-12-13T21:31:05.018922+00:00"
   }
 ]
