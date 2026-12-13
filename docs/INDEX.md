@@ -13,4 +13,5 @@
 - [surfaces.md](surfaces.md)
 - [TZ_FULL.md](TZ_FULL.md)
 
-- [GDD 00–06 и Miro](gdd/SYNC.md)
+- [GDD 00–07 и Miro](gdd/SYNC.md)
+- [Экономика, опознание и обмен](gdd/07_ECONOMY_AND_TRADE.md)
