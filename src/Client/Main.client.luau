@@ -13,6 +13,13 @@ local CameraController: any = (require :: any)(clientFolder:WaitForChild("Camera
 local ClimbController: any = (require :: any)(clientFolder:WaitForChild("Climb"):WaitForChild("ClimbController"))
 
 local MovementController = require(clientFolder:WaitForChild("MovementController"))
+local player = game:GetService("Players").LocalPlayer
+if game:GetService("ReplicatedFirst"):FindFirstChild("Intro") then
+	player:SetAttribute("ClientPrepared", true)
+	while not player:GetAttribute("EnterHub") do
+		player:GetAttributeChangedSignal("EnterHub"):Wait()
+	end
+end
 MovementController.start()
 CameraController.start()
 ClimbController.start()
