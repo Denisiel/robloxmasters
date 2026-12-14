@@ -1,27 +1,29 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "INV-3D",
-  "title": "3D items and repeated hand-slot exchange, Studio verified, 124 Lune passed",
+  "status": "in_progress",
+  "task": "HUD-HUB",
+  "title": "Hub only actions and direct chest access, simplify pack per owner",
   "branch": "feature/inventory-Denisiel",
   "systems": [
     "inventory",
-    "inventory-ui"
+    "inventory-ui",
+    "hub-storage",
+    "camera-ui"
   ],
   "paths": [
-    "src/Shared/Inventory.luau",
-    "src/Client/ItemModels.luau",
     "src/Client/InventoryView.luau",
-    "tests/inventory.luau",
+    "src/Client/CameraController.luau",
+    "src/Server/InventoryService.luau",
+    "src/Server/Prototype.luau",
     "docs/HANDOFF.md",
     "docs/CHANGELOG.md",
     "docs/Inventory.md"
   ],
-  "updated": "2026-12-14T14:32:08.344823+00:00",
-  "commit": "17013930216397c78f7b1245ed0943456259049e",
-  "progress": "3D items and repeated hand-slot exchange, Studio verified, 124 Lune passed",
+  "updated": "2026-12-14T14:42:51.836552+00:00",
+  "commit": "",
+  "progress": "Hub only actions and direct chest access, simplify pack per owner",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel reviews updated PR 5/6. See docs/Inventory.md"
+  "next_action": ""
 }
