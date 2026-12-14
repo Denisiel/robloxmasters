@@ -13,5 +13,40 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
+  },
+  {
+    "id": "f56c425a-0fda-40df-967b-d804d85cfcdf",
+    "owner": "Denisiel",
+    "task": "INV-P2",
+    "branch": "feature/inventory-Denisiel",
+    "paths": [
+      "src/Shared/Inventory.luau",
+      "src/Shared/Remotes.luau",
+      "src/Shared/Config.luau",
+      "src/Client/InventoryView.luau",
+      "src/Client/CameraController.luau",
+      "src/Client/Climb/ClimbController.luau",
+      "src/Client/Main.client.luau",
+      "src/Server/Main.server.luau",
+      "src/Server/InventoryService.luau",
+      "src/Server/Prototype.luau",
+      "tests/run.luau",
+      "tests/inventory.luau",
+      "docs/HANDOFF.md",
+      "docs/CHANGELOG.md",
+      "docs/Inventory.md",
+      "world/Inventory"
+    ],
+    "systems": [
+      "inventory",
+      "inventory-ui",
+      "climb-hands",
+      "shared-config",
+      "remotes",
+      "hub-storage"
+    ],
+    "reason": "GDD05 inventory, isolated Studio storage, separate contract PR feature/invcontracts-Denisiel",
+    "created": "2026-12-14T14:09:02.782318+00:00",
+    "updated": "2026-12-14T14:09:02.782318+00:00"
   }
 ]

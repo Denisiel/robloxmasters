@@ -1,25 +1,40 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "HUD-STYLE-P1",
-  "title": "HUD style updated. Studio Play verified Alt and expiry, Lune 117 passed",
-  "branch": "feature/p1-Denisiel",
+  "status": "in_progress",
+  "task": "INV-P2",
+  "title": "GDD05 inventory, isolated Studio storage, separate contract PR feature/invcontracts-Denisiel",
+  "branch": "feature/inventory-Denisiel",
   "systems": [
-    "prototype-hud",
-    "camera-ui"
+    "inventory",
+    "inventory-ui",
+    "climb-hands",
+    "shared-config",
+    "remotes",
+    "hub-storage"
   ],
   "paths": [
-    "src/Client/PrototypeHud.luau",
+    "src/Shared/Inventory.luau",
+    "src/Shared/Remotes.luau",
+    "src/Shared/Config.luau",
+    "src/Client/InventoryView.luau",
     "src/Client/CameraController.luau",
+    "src/Client/Climb/ClimbController.luau",
+    "src/Client/Main.client.luau",
+    "src/Server/Main.server.luau",
+    "src/Server/InventoryService.luau",
+    "src/Server/Prototype.luau",
+    "tests/run.luau",
+    "tests/inventory.luau",
     "docs/HANDOFF.md",
     "docs/CHANGELOG.md",
-    "docs/P1.md"
+    "docs/Inventory.md",
+    "world/Inventory"
   ],
-  "updated": "2026-12-14T14:06:29.752554+00:00",
-  "commit": "40e9e8167599053c3ae4ecd3e86ad8d49f79e933",
-  "progress": "HUD style updated. Studio Play verified Alt and expiry, Lune 117 passed",
+  "updated": "2026-12-14T14:09:02.782318+00:00",
+  "commit": "",
+  "progress": "GDD05 inventory, isolated Studio storage, separate contract PR feature/invcontracts-Denisiel",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel reviews PR 4. Style guide in docs/P1.md"
+  "next_action": ""
 }
