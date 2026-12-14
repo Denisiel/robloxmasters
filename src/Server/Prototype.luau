@@ -6,6 +6,7 @@ local Shared = game.ReplicatedStorage:WaitForChild("Shared")
 local Config = require(Shared:WaitForChild("Config"))
 local EdgeGrip = require(Shared:WaitForChild("Climb"):WaitForChild("EdgeGrip"))
 local P = Config.Prototype
+local Inventory = require(script.Parent:WaitForChild("InventoryService"))
 local Prototype = {}
 local states: { [Player]: any } = {}
 
@@ -36,6 +37,7 @@ local function attach(player: Player, char: Model)
 	local filter = RaycastParams.new()
 	filter.FilterDescendantsInstances = { char }
 	local s: any = {
+		player = player,
 		char = char,
 		h = h,
 		root = root,
@@ -67,6 +69,7 @@ local function input(player: Player, kind: any, arg: any, point: any)
 	s.last = now
 	if kind == "Release" and (arg == "L" or arg == "R") then
 		s.grips[arg] = nil
+		Inventory.grip(player, arg, false)
 		return
 	end
 	if s.tokens < 1 then
@@ -113,7 +116,7 @@ local function input(player: Player, kind: any, arg: any, point: any)
 				return
 			end
 		end
-		s.grips[arg] = point
+		if Inventory.grip(player, arg, true) then s.grips[arg] = point end
 		return
 	end
 end
@@ -124,6 +127,7 @@ local function tickState(s: any, now: number, dt: number)
 	for id, point in s.grips do
 		if (s.root.Position - point).Magnitude > Config.HandDefs.Default.GripReach + Config.Climb.reachTolerance then
 			s.grips[id] = nil
+			Inventory.grip(s.player, id, false)
 		end
 	end
 	if next(s.grips) then

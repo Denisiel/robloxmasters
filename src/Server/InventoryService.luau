@@ -1,0 +1,228 @@
+--!strict
+local Players = game:GetService("Players")
+local M = require(game.ReplicatedStorage.Shared.Inventory)
+local Service = {}
+local sessions: { [Player]: any } = {}
+local event: RemoteEvent
+local function live(p: Player): BasePart?
+	local c = p.Character
+	local h = c and c:FindFirstChildOfClass("Humanoid")
+	return if c and h and h.Health > 0 then c:FindFirstChild("HumanoidRootPart") :: BasePart else nil
+end
+local function send(p: Player, a: any, msg: string?, effect: string?)
+	local s = a.s
+	local items = {}
+	for _, it in s.items do
+		if it.p ~= "store" or a.storage then
+			table.insert(items, it)
+		end
+	end
+	event:FireClient(
+		p,
+		{ items = items, run = s.run, bind = s.bind, rev = s.rev, storage = a.storage, base = a.chest.Position },
+		msg,
+		effect
+	)
+end
+local function box(name: string, size: Vector3, pos: Vector3, color: Color3): Part
+	local part = Instance.new("Part")
+	part.Name = name
+	part.Size = size
+	part.Position = pos
+	part.Anchored = true
+	part.Color = color
+	part.Material = Enum.Material.Wood
+	part.Parent = workspace
+	return part
+end
+local function pickup(it: any, pos: Vector3)
+	local part = box(M.catalog[it.k].name, Vector3.new(1.25, 1, 1), pos, Color3.fromRGB(193, 140, 77))
+	part.CanCollide = false
+	local prompt = Instance.new("ProximityPrompt")
+	prompt.ActionText = "Взять"
+	prompt.ObjectText = part.Name .. " ×" .. it.n
+	prompt.MaxActivationDistance = 7
+	prompt.Parent = part
+	local used = false
+	prompt.Triggered:Connect(function(p)
+		local a = sessions[p]
+		local root = live(p)
+		if used or not a or not root or not a.s.run or (part.Position - root.Position).Magnitude > 7 then
+			return
+		end
+		local s = a.s
+		for _, o in s.items do
+			if o.p ~= "store" and o.k == it.k and o.n < M.catalog[o.k].max then
+				local n = math.min(it.n, M.catalog[o.k].max - o.n)
+				o.n += n
+				it.n -= n
+				if it.n == 0 then
+					break
+				end
+			end
+		end
+		if it.n > 0 then
+			for _, side in { "L", "R" } do
+				if not M.at(s, side) and not a.grip[side] then
+					s.serial += 1
+					table.insert(s.items, { id = s.serial, k = it.k, n = it.n, safe = 0, x = 0, y = 0, p = side })
+					it.n = 0
+					break
+				end
+			end
+		end
+		s.rev += 1
+		if it.n == 0 then
+			used = true
+			part:Destroy()
+			send(p, a)
+		else
+			prompt.ObjectText = part.Name .. " ×" .. it.n
+			send(p, a, "Освободи руку")
+		end
+	end)
+	game:GetService("Debris"):AddItem(part, 180)
+end
+function Service.grip(p: Player, side: string, held: boolean): boolean
+	local a = sessions[p]
+	if not a then
+		return false
+	end
+	if held and M.at(a.s, side) then
+		return false
+	end
+	a.grip[side] = if held then true else nil
+	return true
+end
+local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y: any)
+	local a = sessions[p]
+	if not a or type(op) ~= "string" then
+		return
+	end
+	local now = os.clock()
+	a.tokens = math.min(24, a.tokens + 15 * (now - a.last))
+	a.last = now
+	if a.tokens < 1 then
+		return
+	end
+	a.tokens -= 1
+	local root = live(p)
+	local s = a.s
+	local near = root and not s.run and (root.Position - a.chest.Position).Magnitude <= M.distance
+	if not near then
+		a.storage = false
+	end
+	if not root or op == "sync" or rev ~= s.rev then
+		send(p, a)
+		return
+	end
+	local it = if type(id) == "number" then M.byId(s, id) else nil
+	local msg: string? = nil
+	local effect: string? = nil
+	if op == "storage" then
+		a.storage = near and not a.storage
+		if not near then
+			msg = "Подойди к сундуку"
+		end
+	elseif op == "close" then
+		a.storage = false
+	elseif op == "start" and not s.run and M.depart(s) then
+		a.storage = false
+		effect = "start"
+	elseif op == "base" and not s.run and not next(a.grip) and now >= a.baseTime then
+		a.baseTime = now + 2
+		root.CFrame = CFrame.new(a.chest.Position + Vector3.new(-4, 2, 2))
+		root.AssemblyLinearVelocity = Vector3.zero
+	elseif op == "move" and it then
+		msg = M.move(s, it, dest, x, y, a.storage, a.grip)
+	elseif (op == "quick" or op == "bind") and type(id) == "number" and id >= 1 and id <= 4 and id % 1 == 0 then
+		if op == "quick" then
+			msg = M.quick(s, id, a.grip)
+		else
+			s.bind[id] = if s.bind[id] == "L" then "R" else "L"
+		end
+	elseif it and it.p ~= "store" and op == "delete" then
+		M.remove(s, it)
+	elseif it and s.run and it.p ~= "store" and op == "drop" then
+		M.remove(s, it)
+		pickup({ k = it.k, n = it.n }, root.Position + root.CFrame.LookVector * 2)
+	elseif it and (it.p == "L" or it.p == "R") and not a.grip[it.p] and op == "use" then
+		if it.k == "food" then
+			effect = it.p
+			M.consume(s, it)
+		elseif it.k == "lamp" or it.k == "compass" then
+			it.on = not it.on
+		else
+			msg = M.catalog[it.k].desc
+		end
+	else
+		msg = "Недоступно"
+	end
+	s.rev += 1
+	send(p, a, msg, effect)
+end
+local function join(p: Player)
+	if sessions[p] then
+		return
+	end
+	local index = 0
+	local taken = {}
+	for _, o in sessions do
+		taken[o.index] = true
+	end
+	while taken[index] do
+		index += 1
+	end
+	local center = Vector3.new(5 + index * 10, 1, -5)
+	local chest = box("Storage_" .. p.UserId, Vector3.new(3.6, 2, 2), center, Color3.fromRGB(84, 46, 29))
+	for _, x in { -1.25, 0, 1.25 } do
+		local band =
+			box("Brass", Vector3.new(0.23, 2.1, 2.1), center + Vector3.new(x, 0, 0), Color3.fromRGB(202, 148, 74))
+		band.Material = Enum.Material.Metal
+		band.Parent = chest
+	end
+	local a: any =
+		{ s = M.new(), chest = chest, index = index, storage = false, grip = {}, tokens = 24, last = os.clock(), baseTime = 0 }
+	sessions[p] = a
+	local function spawnChar(c: Model)
+		local h = c:WaitForChild("Humanoid") :: Humanoid
+		local root = c:WaitForChild("HumanoidRootPart") :: BasePart
+		if p.Character ~= c then
+			return
+		end
+		if index > 0 then
+			root.CFrame = CFrame.new(center + Vector3.new(-4, 2, 2))
+		end
+		h.Died:Connect(function()
+			if p.Character ~= c then
+				return
+			end
+			M.returnHome(a.s)
+			a.s.rev += 1
+			a.storage = false
+			a.grip = {}
+			send(p, a, nil, "reset")
+		end)
+		send(p, a)
+	end
+	p.CharacterAdded:Connect(spawnChar)
+	if p.Character then
+		task.spawn(spawnChar, p.Character)
+	end
+end
+function Service.start(remote: RemoteEvent)
+	event = remote
+	remote.OnServerEvent:Connect(input)
+	Players.PlayerAdded:Connect(join)
+	Players.PlayerRemoving:Connect(function(p)
+		if sessions[p] then
+			sessions[p].chest:Destroy()
+			sessions[p] = nil
+		end
+	end)
+	for _, p in Players:GetPlayers() do
+		join(p)
+	end
+	pickup({ k = "ore", n = 8 }, Vector3.new(-5, 1, -9))
+end
+return Service
