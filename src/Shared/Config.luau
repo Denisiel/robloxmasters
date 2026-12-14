@@ -8,10 +8,6 @@ Config.Controls = {
  Sprint = { "LeftShift", "RightShift" },
  Dash = { "LeftAlt", "RightAlt" },
  Mantle = { "Space" },
- Heal = { "H" },
- UseItem = { "F" },
- CycleItem = { "Q" },
- Reload = { "R" },
  GrabLeft = { "MouseButton1" },
  GrabRight = { "MouseButton2" },
 }
@@ -20,13 +16,7 @@ Config.Controls = {
 Config.Prototype = {
 	mantleTime = 0.3,
 	maxHealth = 100, regenDelay = 8, regenRate = 2,
-	fallDamage = 10, heal = 30, healTime = 1.5, supplies = 5,
-	range = 150,
-	profiles = {
-		{ name = "Искра", power = 15, capacity = 8, rate = 3, reload = 2 },
-		{ name = "Пульс", power = 10, capacity = 12, rate = 5, reload = 2.5 },
-		{ name = "Руна", power = 25, capacity = 4, rate = 1.5, reload = 3 },
-	},
+	fallDamage = 10,
 }
 
 Config.Climb = {
