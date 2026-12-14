@@ -1,9 +1,9 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "INV-P2",
-  "title": "GDD05 inventory, isolated Studio storage, separate contract PR feature/invcontracts-Denisiel",
+  "title": "Inventory Studio prototype passed 122 Lune tests and single-client checks. PR 5/6.",
   "branch": "feature/inventory-Denisiel",
   "systems": [
     "inventory",
@@ -31,10 +31,10 @@
     "docs/Inventory.md",
     "world/Inventory"
   ],
-  "updated": "2026-12-14T14:09:02.782318+00:00",
-  "commit": "",
-  "progress": "GDD05 inventory, isolated Studio storage, separate contract PR feature/invcontracts-Denisiel",
+  "updated": "2026-12-14T14:20:38.297032+00:00",
+  "commit": "a026e39c256cffe8d8b993af426016a0f472f027",
+  "progress": "Inventory Studio prototype passed 122 Lune tests and single-client checks. PR 5/6.",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel reviews inventory. See docs/Inventory.md. Next expedition integration."
 }
