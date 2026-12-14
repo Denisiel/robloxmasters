@@ -13,46 +13,5 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
-  },
-  {
-    "id": "d3ff5bc5-91a9-4762-8ec2-07f3d11945e5",
-    "owner": "Denisiel",
-    "task": "EXP-P2-P4",
-    "branch": "feature/expedition-Denisiel",
-    "paths": [
-      "src/Server/InventoryService.luau",
-      "src/Server/Expedition.luau",
-      "src/Server/Prototype.luau",
-      "src/Server/Market.luau",
-      "src/Server/Encounters.luau",
-      "src/Client/Climb/ClimbController.luau",
-      "src/Client/InventoryView.luau",
-      "src/Client/PrototypeHud.luau",
-      "src/Client/CameraController.luau",
-      "src/Client/ItemModels.luau",
-      "src/Client/RunView.luau",
-      "src/Shared/Inventory.luau",
-      "src/Shared/RunRules.luau",
-      "tests/run.luau",
-      "tests/expedition.luau",
-      "docs/HANDOFF.md",
-      "docs/CHANGELOG.md",
-      "docs/Expedition.md",
-      "world/Expedition"
-    ],
-    "systems": [
-      "inventory",
-      "inventory-ui",
-      "climb-hands",
-      "hub-storage",
-      "expedition",
-      "portal",
-      "economy",
-      "party",
-      "encounters"
-    ],
-    "reason": "P2-P4 continued prototype in Studio copy, rules PR feature/runrules-Denisiel, no production data",
-    "created": "2026-12-14T14:58:04.766188+00:00",
-    "updated": "2026-12-14T14:58:04.766188+00:00"
   }
 ]

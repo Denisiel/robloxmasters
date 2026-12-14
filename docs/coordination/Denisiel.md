@@ -1,9 +1,9 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "EXP-P2-P4",
-  "title": "P2-P4 continued prototype in Studio copy, rules PR feature/runrules-Denisiel, no production data",
+  "title": "P2-P4 prototype in draft PRs #7 and #8. 136 Lune tests passed. Studio single-client play and server simulations. See docs/Expedition.md.",
   "branch": "feature/expedition-Denisiel",
   "systems": [
     "inventory",
@@ -37,10 +37,10 @@
     "docs/Expedition.md",
     "world/Expedition"
   ],
-  "updated": "2026-12-14T14:58:04.766188+00:00",
-  "commit": "",
-  "progress": "P2-P4 continued prototype in Studio copy, rules PR feature/runrules-Denisiel, no production data",
+  "updated": "2026-12-14T20:40:21.454132+00:00",
+  "commit": "52183d7780be6e813bfd0ce69e8c593a4bdc865a",
+  "progress": "P2-P4 prototype in draft PRs #7 and #8. 136 Lune tests passed. Studio single-client play and server simulations. See docs/Expedition.md.",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel reviews #7 then #8. Multi-client QA remains."
 }
