@@ -5,17 +5,44 @@ M.radius = 188
 M.limit = 6
 M.distance = 10
 M.catalog = {
-	lamp = { name = "Фонарь", w = 70, h = 96, max = 1, desc = "Включить или погасить свет" },
+	lamp = {
+		name = "Фонарь",
+		w = 70,
+		h = 96,
+		max = 1,
+		desc = "Включить или погасить свет",
+	},
 	rope = { name = "Верёвка", w = 94, h = 72, max = 8, desc = "Материал" },
 	ore = { name = "Янтарь", w = 74, h = 64, max = 20, desc = "Материал" },
-	food = { name = "Паёк", w = 76, h = 64, max = 12, desc = "Восполнить 20 ед. сил свободной руки" },
-	compass = { name = "Компас", w = 76, h = 76, max = 1, desc = "Показать направление на север" },
+	food = {
+		name = "Паёк",
+		w = 76,
+		h = 64,
+		max = 12,
+		desc = "Восполнить 20 ед. сил свободной руки",
+	},
+	compass = {
+		name = "Компас",
+		w = 76,
+		h = 76,
+		max = 1,
+		desc = "Показать направление на север",
+	},
 	key = { name = "Ключ", w = 90, h = 52, max = 1, desc = "Старинный ключ" },
 	relic = { name = "Реликвия", w = 68, h = 80, max = 1, desc = "Не опознано", unknown = true },
 	gear = { name = "Шестерня", w = 72, h = 72, max = 5, desc = "Материал" },
 } :: { [string]: any }
 function M.new(): any
-	local s: any = { items = {}, bind = { "L", "R", "L", "R" }, run = false, rev = 0, serial = 0 }
+	local s: any = {
+		coins = 100,
+		xp = 0,
+		capacity = 40,
+		items = {},
+		bind = { "L", "R", "L", "R" },
+		run = false,
+		rev = 0,
+		serial = 0,
+	}
 	local function add(k: string, n: number, p: string, x: number?, y: number?)
 		s.serial += 1
 		table.insert(s.items, { id = s.serial, k = k, n = n, safe = 0, p = p, x = x or 0, y = y or 0 })
@@ -66,7 +93,7 @@ end
 function M.count(s: any): number
 	local n = 0
 	for _, it in s.items do
-		if it.p ~= "store" then
+		if it.p ~= "store" and it.p ~= "inbox" then
 			n += 1
 		end
 	end
@@ -102,6 +129,9 @@ function M.move(s: any, it: any, p: string, x: number, y: number, near: boolean,
 		return "За границей"
 	end
 	local from = it.p
+	if from == "inbox" then
+		return "Освободи место в хранилище"
+	end
 	if from == "store" or p == "store" then
 		if s.run or not near then
 			return "Подойди к сундуку"
@@ -119,6 +149,17 @@ function M.move(s: any, it: any, p: string, x: number, y: number, near: boolean,
 		end
 	elseif p ~= "store" and p ~= "bag" and not slot(p) then
 		return "Нет места"
+	end
+	if p == "store" then
+		local used = 0
+		for _, other in s.items do
+			if other.p == "store" then
+				used += 1
+			end
+		end
+		if used >= (s.capacity or 40) then
+			return "Хранилище заполнено"
+		end
 	end
 	local dest = if p == "store" then nil else M.at(s, p, x, y)
 	if dest and dest ~= it then
@@ -186,7 +227,7 @@ function M.depart(s: any): boolean
 	end
 	s.run = true
 	for _, it in s.items do
-		if it.p ~= "store" then
+		if it.p ~= "store" and it.p ~= "inbox" then
 			it.safe = it.n
 		end
 	end
@@ -204,7 +245,7 @@ end
 function M.returnHome(s: any)
 	for i = #s.items, 1, -1 do
 		local it = s.items[i]
-		if it.p == "store" then
+		if it.p == "store" or it.p == "inbox" then
 			continue
 		end
 		if s.run then
