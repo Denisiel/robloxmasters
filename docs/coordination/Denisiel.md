@@ -1,16 +1,22 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "GDD-062",
-  "title": "Published voice addendum, Miro 00-18, static audit and test plan.",
+  "status": "in_progress",
+  "task": "GDD-063",
+  "title": "Correct Q61 and related trade and identification decisions verified in voice chat",
   "branch": "feature/gdd-Denisiel",
-  "systems": [],
-  "paths": [],
-  "updated": "2026-12-14T12:56:55.304032+00:00",
-  "commit": "36ee67a",
-  "progress": "Published voice addendum, Miro 00-18, static audit and test plan.",
+  "systems": [
+    "game-design-documentation"
+  ],
+  "paths": [
+    "docs/gdd",
+    "docs/HANDOFF.md",
+    "docs/CHANGELOG.md"
+  ],
+  "updated": "2026-12-14T13:10:10.884886+00:00",
+  "commit": "",
+  "progress": "Correct Q61 and related trade and identification decisions verified in voice chat",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel owns review. See docs/gdd/SYNC.md and 17_OPEN.md. Studio not connected. No gameplay changes."
+  "next_action": ""
 }
