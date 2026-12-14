@@ -31,7 +31,9 @@ local Collision = require(script.Parent:WaitForChild("Collision"))
 local Bindings = require(script.Parent.Parent:WaitForChild("InputBindings"))
 
 local CLIMBABLE_TAG = "Climbable"
-local DASH_ACTION = "ClimbDash"
+local Hud = require(script.Parent.Parent:WaitForChild("PrototypeHud"))
+local action = ReplicatedStorage:WaitForChild("ClimbRemotes"):WaitForChild("PrototypeAction") :: RemoteEvent
+local mantle: any = nil
 local LEAN_KEYS: { [Enum.KeyCode]: string } = {
 	[Enum.KeyCode.W] = "W",
 	[Enum.KeyCode.A] = "A",
@@ -85,7 +87,7 @@ local function setKinematic(part: BasePart?, enabled: boolean): ()
 end
 local sprites: any = nil
 local started = false
-local debugLabel: TextLabel? = nil
+
 
 local function toVector(value: Vector3): vector
 	return vector.create(value.X, value.Y, value.Z)
@@ -170,6 +172,7 @@ local function grab(current: Rig, hand: Hand, point: Vector3, normal: Vector3): 
 	lastGripTime = os.clock()
 	gripCounter += 1
 	hand.state = "Gripping"
+	action:FireServer("Grip", hand.id, point)
 	hand.point = point
 	hand.normal = normal
 	hand.gripOrder = gripCounter
@@ -189,6 +192,7 @@ local function release(current: Rig?, hand: Hand): ()
 	end
 	-- TODO(server): здесь сервер узнает об отпускании.
 	hand.state = "Free"
+	action:FireServer("Release", hand.id)
 	hand.freeTime = 0
 	hand.view:Release()
 	if current == nil then
@@ -197,7 +201,9 @@ local function release(current: Rig?, hand: Hand): ()
 	if #grippingHands() > 0 then
 		retargetBody(current)
 	else
+		mantle = nil
 		exitHang(current)
+		if dashUntil > 0 then setKinematic(current.root,true) end
 	end
 end
 
@@ -330,21 +336,63 @@ local function updateSprites(current: Rig): ()
 	sprites:Update(states)
 end
 
-local function updateDebug(current: Rig): ()
-	local label = debugLabel
-	if label == nil then
-		return
+local function startMantle(_: string, state: Enum.UserInputState): Enum.ContextActionResult
+	local current = rig
+	if not current or not pose or state ~= Enum.UserInputState.Begin then return Enum.ContextActionResult.Pass end
+	if mantle or current.humanoid.Health <= 0 then return Enum.ContextActionResult.Sink end
+	local params = RaycastParams.new()
+	params.FilterDescendantsInstances = {current.character}
+	params.RespectCanCollide = true
+	local pos = current.root.Position
+	local size = SpriteConfig.bodyCollisionSize
+	local best = math.huge
+	for _, hand in grippingHands() do
+		local inward = -Vector3.new(hand.normal.X, 0, hand.normal.Z)
+		if inward.Magnitude < 0.1 then continue end
+		local probe = hand.point + inward.Unit * (size.x/2 + 0.3)
+		local top = workspace:Raycast(probe + Vector3.yAxis * 0.5, -Vector3.yAxis, params)
+		if not top or top.Normal.Y < Config.Climb.edgeMinUpDot then continue end
+		local goal = top.Position + Vector3.yAxis * (math.max(size.y/2,current.humanoid.HipHeight + current.root.Size.Y/2) + 0.12)
+		local pivot = Vector3.new(pos.X, math.max(pos.Y,goal.Y), pos.Z)
+		local volume = Vector3.new(size.x,size.y,size.z)
+		local dist = (goal-pos).Magnitude
+		if dist >= best or dist > Config.HandDefs.Default.GripReach + size.y/2 then continue end
+		if workspace:Blockcast(CFrame.new(pos),volume,pivot-pos,params)
+			or workspace:Blockcast(CFrame.new(pivot),volume,goal-pivot,params) then continue end
+		best = dist
+		mantle = {up=pivot-pos, forward=goal-pivot, elapsed=0, params=params, volume=volume}
 	end
-	local parts: { string } = {}
-	for _, hand in hands do
-		table.insert(parts, `{hand.id} {hand.state} {math.round(hand.view:GetStamina())}`)
+	return Enum.ContextActionResult.Sink
+end
+
+local function advanceMantle(current: Rig, dt: number): ()
+	local m = mantle
+	if not m then return end
+	local t = Config.Prototype.mantleTime
+	local function offset(a: number): Vector3
+		local lift = math.clamp(a/0.55,0,1)
+		local forward = math.clamp((a-0.55)/0.45,0,1)
+		return m.up * lift + m.forward * forward
 	end
-	local velocity = current.root.AssemblyLinearVelocity
-	local cooldown = GripRules.CooldownRemaining(os.clock(), lastGripTime, SpriteConfig.GRIP_COOLDOWN)
-	label.Text =
-		`{table.concat(parts, "  ")}\nскорость {math.round(velocity.Magnitude)}  высота {math.round(
-			current.root.Position.Y
-		)}\nнаклон {LeanInput.label(leanInput)}  перезарядка {string.format("%.1f", cooldown)}`
+	local function move(delta: Vector3)
+		local root = current.root
+		local pos = Collision.move(root.Position, delta, m.volume, m.params, SpriteConfig.collisionSkin, 1)
+		root.CFrame = CFrame.new(pos) * bodyRotation
+	end
+	local a = m.elapsed/t
+	m.elapsed = math.min(t,m.elapsed+dt)
+	local b = m.elapsed/t
+	local mid = math.clamp(0.55,a,b)
+	move(offset(mid)-offset(a))
+	move(offset(b)-offset(mid))
+	move(current.humanoid.MoveDirection * current.humanoid.WalkSpeed * dt * 0.35)
+	if b >= 1 then
+		mantle = nil
+		for _, hand in hands do
+			if hand.state == "Gripping" then hand.pressed = false; release(current,hand) end
+		end
+		if dashUntil > 0 then setKinematic(current.root,true) end
+	end
 end
 
 -- PostSimulation: тело стоит на месте к моменту кадра, гравитация не успевает его сдвинуть.
@@ -354,6 +402,8 @@ local function step(dt: number): ()
 	if current == nil or current.humanoid.Health <= 0 then
 		return
 	end
+	local climbing = mantle ~= nil
+	if climbing then advanceMantle(current,dt) end
 	if dashUntil > 0 then
 		local remaining = dashUntil - os.clock()
 		local dashDt = math.clamp(remaining + dt, 0, dt)
@@ -371,46 +421,51 @@ local function step(dt: number): ()
 		current.root.AssemblyLinearVelocity = Vector3.zero
 		if remaining <= 0 then
 			dashUntil = 0
-			setKinematic(current.root, false)
-			local speed = dashVelocity.Magnitude
-			current.root.AssemblyLinearVelocity = if speed > 0.01 then dashVelocity.Unit * math.min(speed,SpriteConfig.DASH_EXIT_SPEED) else Vector3.zero
+			if not mantle then
+				setKinematic(current.root, false)
+				local speed = dashVelocity.Magnitude
+				current.root.AssemblyLinearVelocity = if speed > 0.01 then dashVelocity.Unit * math.min(speed,SpriteConfig.DASH_EXIT_SPEED) else Vector3.zero
+			end
 		end
 	end
-	updateStamina(current, dt)
+	if not climbing then updateStamina(current, dt) end
 	for _, hand in hands do
 		if hand.pressed and hand.state ~= "Gripping" then
 			tryGrab(current, hand)
 		end
 	end
-	updateBody(current, dt)
+	if not climbing then updateBody(current, dt) end
 	local cameraFrame = workspace.CurrentCamera.CFrame
 	for _, hand in hands do
 		hand.view:UpdateFree(cameraFrame)
 	end
 	updateSprites(current)
-	updateDebug(current)
+	Hud.update(current.character, current.root.Position.Y)
 end
 
--- Деш: только на хвате, по направлению взгляда. Открепляет обе руки и сразу запускает перезарядку хвата.
 local function onDash(_: string, state: Enum.UserInputState): Enum.ContextActionResult
 	local current = rig
-	if state ~= Enum.UserInputState.Begin or current == nil or #grippingHands() == 0 then
+	if state ~= Enum.UserInputState.Begin or current == nil or UserInputService:GetFocusedTextBox() then
 		return Enum.ContextActionResult.Pass
 	end
 	if current.humanoid.Health <= 0 then
 		return Enum.ContextActionResult.Pass
 	end
 	local now = os.clock()
+	if not pose and current.humanoid:GetState() == Enum.HumanoidStateType.Freefall then
+		return Enum.ContextActionResult.Sink
+	end
 	if not GripRules.CanGrab(now, lastDashTime, SpriteConfig.DASH_COOLDOWN) then
 		return Enum.ContextActionResult.Sink
 	end
 	-- TODO(server): сервер узнает о деше вместе с отпусканием рук.
 	lastDashTime = now
-	for _, hand in hands do
-		hand.pressed = false
-		release(current, hand)
+	Hud.cooldown("Рывок", SpriteConfig.DASH_COOLDOWN)
+	if not mantle then
+		for _, hand in hands do
+			if hand.state == "Gripping" then hand.pressed = false; release(current, hand) end
+		end
 	end
-	lastGripTime = now
 	dashDirection = workspace.CurrentCamera.CFrame.LookVector
 	dashUntil = now + SpriteConfig.DASH_DURATION
 	setKinematic(current.root, true)
@@ -437,6 +492,8 @@ local function onHandInput(hand: Hand, state: Enum.UserInputState): Enum.Context
 end
 
 local function resetHands(): ()
+	mantle = nil
+	lastDashTime = nil
 	setKinematic(nil, false)
 	dashUntil = 0
 	CameraController.clearDashEffect()
@@ -493,22 +550,6 @@ local function bindLeanKeys(): ()
 	end)
 end
 
-local function createDebugUi(player: Player): ()
-	local settings = Config.Camera
-	local gui = Instance.new("ScreenGui")
-	gui.Name = "ClimbDebug"
-	gui.ResetOnSpawn = false
-	local label = Instance.new("TextLabel")
-	label.Size = UDim2.fromOffset(settings.debugPanelWidth, settings.debugPanelHeight)
-	label.Position = UDim2.fromOffset(settings.debugPanelMargin, settings.debugPanelMargin)
-	label.BackgroundTransparency = 0.4
-	label.BackgroundColor3 = Color3.new(0, 0, 0)
-	label.TextColor3 = Color3.new(1, 1, 1)
-	label.TextXAlignment = Enum.TextXAlignment.Left
-	label.Parent = gui
-	gui.Parent = player:WaitForChild("PlayerGui")
-	debugLabel = label
-end
 
 local function giveTestItem(hand: Hand): ()
 	local size = Config.Debug.testItemSize
@@ -560,9 +601,9 @@ function ClimbController.start(): ()
 	if Config.Debug.TestHeldItem then
 		giveTestItem(hands[2])
 	end
-	if RunService:IsStudio() then
-		createDebugUi(player)
-	end
+	Hud.start(player)
+	Bindings.bind("Mantle",startMantle)
+
 
 	player.CharacterAdded:Connect(bindCharacter)
 	if player.Character then

@@ -157,6 +157,7 @@ function TestStand.build(): ()
 	buildGroundWires(folder)
 	buildWall(folder)
 	buildGripCourse(folder)
+
 	for _, height in Config.DevStand.platformHeights do
 		if height > 0 then
 			buildPlatform(height, folder)
