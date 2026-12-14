@@ -1,9 +1,9 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "HUD-HUB",
-  "title": "Hub only actions and direct chest access, simplify pack per owner",
+  "title": "Hub and inventory UI updated; Studio click, H, Tab, V verified. 124 tests passed.",
   "branch": "feature/inventory-Denisiel",
   "systems": [
     "inventory",
@@ -20,10 +20,10 @@
     "docs/CHANGELOG.md",
     "docs/Inventory.md"
   ],
-  "updated": "2026-12-14T14:42:51.836552+00:00",
-  "commit": "",
-  "progress": "Hub only actions and direct chest access, simplify pack per owner",
+  "updated": "2026-12-14T14:45:59.408263+00:00",
+  "commit": "93144bd391c6c607136a26c518b84389560f7fb7",
+  "progress": "Hub and inventory UI updated; Studio click, H, Tab, V verified. 124 tests passed.",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel reviews PR 6. See docs/Inventory.md"
 }

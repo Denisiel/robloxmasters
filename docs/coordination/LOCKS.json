@@ -13,29 +13,5 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
-  },
-  {
-    "id": "80a2aeb4-87e1-4356-816a-0ba6c754d07e",
-    "owner": "Denisiel",
-    "task": "HUD-HUB",
-    "branch": "feature/inventory-Denisiel",
-    "paths": [
-      "src/Client/InventoryView.luau",
-      "src/Client/CameraController.luau",
-      "src/Server/InventoryService.luau",
-      "src/Server/Prototype.luau",
-      "docs/HANDOFF.md",
-      "docs/CHANGELOG.md",
-      "docs/Inventory.md"
-    ],
-    "systems": [
-      "inventory",
-      "inventory-ui",
-      "hub-storage",
-      "camera-ui"
-    ],
-    "reason": "Hub only actions and direct chest access, simplify pack per owner",
-    "created": "2026-12-14T14:42:51.836552+00:00",
-    "updated": "2026-12-14T14:42:51.836552+00:00"
   }
 ]
