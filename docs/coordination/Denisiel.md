@@ -1,40 +1,27 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "INV-P2",
-  "title": "Inventory Studio prototype passed 122 Lune tests and single-client checks. PR 5/6.",
+  "status": "in_progress",
+  "task": "INV-3D",
+  "title": "Owner change IN-06: swap occupied slot with held item. 3D inventory models.",
   "branch": "feature/inventory-Denisiel",
   "systems": [
     "inventory",
-    "inventory-ui",
-    "climb-hands",
-    "shared-config",
-    "remotes",
-    "hub-storage"
+    "inventory-ui"
   ],
   "paths": [
     "src/Shared/Inventory.luau",
-    "src/Shared/Remotes.luau",
-    "src/Shared/Config.luau",
+    "src/Client/ItemModels.luau",
     "src/Client/InventoryView.luau",
-    "src/Client/CameraController.luau",
-    "src/Client/Climb/ClimbController.luau",
-    "src/Client/Main.client.luau",
-    "src/Server/Main.server.luau",
-    "src/Server/InventoryService.luau",
-    "src/Server/Prototype.luau",
-    "tests/run.luau",
     "tests/inventory.luau",
     "docs/HANDOFF.md",
     "docs/CHANGELOG.md",
-    "docs/Inventory.md",
-    "world/Inventory"
+    "docs/Inventory.md"
   ],
-  "updated": "2026-12-14T14:20:38.297032+00:00",
-  "commit": "a026e39c256cffe8d8b993af426016a0f472f027",
-  "progress": "Inventory Studio prototype passed 122 Lune tests and single-client checks. PR 5/6.",
+  "updated": "2026-12-14T14:28:50.234021+00:00",
+  "commit": "",
+  "progress": "Owner change IN-06: swap occupied slot with held item. 3D inventory models.",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel reviews inventory. See docs/Inventory.md. Next expedition integration."
+  "next_action": ""
 }
