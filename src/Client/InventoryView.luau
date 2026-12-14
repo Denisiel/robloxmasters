@@ -27,7 +27,7 @@ local starterGui = game:GetService("StarterGui")
 local handLabels: { [string]: TextLabel } = {}
 local previewSide = "L"
 local lamp: PointLight? = nil
-local compass: Frame? = nil
+local compass: ViewportFrame? = nil
 local rgb = Color3.fromRGB
 local cream = rgb(255, 235, 199)
 local gold = rgb(212, 162, 94)
@@ -88,63 +88,13 @@ local function ring(p: Instance, x: number, y: number, d: number, col: Color3, t
 	(c:FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = th
 	return c
 end
-local function icon(p: Instance, it: any, x: number, y: number, z: number): Frame
-	local f = rect(p, x, y, 60, 60, ink)
-	f.BackgroundTransparency = 1
-	local u = Instance.new("UIScale")
-	u.Scale = z
-	u.Parent = f
-	local function a(xx: number, yy: number, w: number, h: number, c: Color3, r: number?, rot: number?)
-		return rect(f, xx, yy, w, h, c, r, nil, rot)
+local Models = require(script.Parent:WaitForChild("ItemModels"))
+local function icon(p: Instance, it: any, x: number, y: number, z: number): ViewportFrame
+	local view = Models.draw(p, it.k, x, y, z)
+	if it.k == "relic" then
+		txt(view, view.Size.X.Offset / 2, view.Size.Y.Offset / 2, 32, "?", 22, gold)
 	end
-	if it.k == "lamp" then
-		ring(f, 30, 10, 14, gold, 3)
-		a(30, 33, 32, 34, bronze, 6)
-		a(30, 32, 24, 28, rgb(250, 166, 63), 4)
-		a(30, 34, 11, 18, cream, 8)
-		a(30, 16, 38, 7, gold, 3)
-		a(30, 51, 40, 7, gold, 3)
-		a(30, 33, 3, 29, bronze)
-	elseif it.k == "rope" then
-		for i = 0, 3 do
-			ring(f, 22 + i * 5, 29, 34, if i % 2 == 0 then bronze else gold, 4)
-		end
-		a(30, 29, 9, 38, cream, 4)
-		a(48, 46, 5, 21, gold, 2, -32)
-	elseif it.k == "compass" then
-		a(30, 30, 49, 49, gold, 30)
-		a(30, 30, 42, 42, ink, 25)
-		ring(f, 30, 30, 36, bronze, 1)
-		a(25, 38, 6, 20, cream, 1, 32)
-		a(35, 22, 6, 20, red, 1, 32)
-		a(30, 30, 8, 8, gold, 6)
-	elseif it.k == "ore" then
-		a(16, 35, 16, 25, bronze, 3, -32)
-		a(41, 35, 17, 30, gold, 3, 40)
-		a(29, 28, 25, 37, rgb(238, 141, 42), 4, 22)
-		a(26, 23, 7, 23, cream, 2, 22)
-	elseif it.k == "gear" then
-		for i = 0, 3 do
-			a(30, 30, 11, 50, bronze, 2, i * 45)
-		end
-		a(30, 30, 37, 37, gold, 22)
-		a(30, 30, 19, 19, ink, 12)
-	elseif it.k == "food" then
-		a(30, 30, 39, 45, rgb(169, 91, 49), 6)
-		a(30, 30, 37, 21, cream, 2)
-		a(30, 30, 10, 10, bronze, 1, 45)
-		a(30, 10, 43, 6, gold, 2)
-		a(30, 50, 43, 6, gold, 2)
-	elseif it.k == "key" then
-		ring(f, 14, 30, 20, gold, 5)
-		a(39, 30, 34, 6, gold, 2)
-		a(53, 35, 6, 14, gold, 1)
-		a(43, 34, 5, 9, gold, 1)
-	else
-		a(30, 30, 36, 36, rgb(12, 9, 10), 4, 45)
-		txt(f, 30, 30, 30, "?", 24, gold)
-	end
-	return f
+	return view
 end
 local function send(op: string, id: number?, dest: string?, x: number?, y: number?)
 	if s then
@@ -466,7 +416,7 @@ local function preview()
 		local g = rect(stage, x, y, d.w, d.h, green, 8)
 		g.Name = tostring(it.id)
 		g.BackgroundTransparency = 0.45
-		icon(g, it, d.w / 2, d.h / 2, 0.72)
+		icon(g, it, d.w / 2, d.h / 2, 0.72).ImageTransparency = 0.33
 		ghost = g
 	end
 	local g = ghost :: Frame
@@ -585,7 +535,7 @@ function V.start(h: any)
 		end
 		if compass then
 			local d = workspace.CurrentCamera.CFrame.LookVector
-			compass.Rotation = math.deg(math.atan2(-d.X, -d.Z)) - 32
+			compass.Rotation = math.deg(math.atan2(-d.X, -d.Z))
 		end
 		preview()
 	end)

@@ -24,6 +24,43 @@ return function(T: any)
 		T.eq(M.at(s, "1"), c)
 		T.eq(#s.items, 8)
 	end)
+	T.test("IN-06: сто обменов сохраняют обе стопки и вторую руку", function()
+		local s = M.new()
+		local ore = s.items[3]
+		local lamp = s.items[1]
+		T.eq(M.move(s, lamp, "R", 0, 0, false, {}), nil)
+		T.eq(M.move(s, ore, "L", 0, 0, false, {}), nil)
+		local second = { id = 9, p = "3", k = "ore", n = 8, safe = 2 }
+		table.insert(s.items, second)
+		ore.safe = 5
+		for i = 1, 100 do
+			T.eq(M.quick(s, 3, {}), nil)
+			T.eq(M.at(s, "L"), if i % 2 == 1 then second else ore)
+			T.eq(M.at(s, "3"), if i % 2 == 1 then ore else second)
+			T.eq(M.at(s, "R"), lamp)
+			T.eq(#s.items, 9)
+		end
+		T.eq(ore.n, 6)
+		T.eq(ore.safe, 5)
+		T.eq(second.n, 8)
+		T.eq(second.safe, 2)
+	end)
+	T.test("IN-06: активный фонарь убирается, хват блокирует обмен", function()
+		local s = M.new()
+		local lamp = s.items[1]
+		local compass = M.at(s, "1")
+		T.eq(M.move(s, lamp, "L", 0, 0, false, {}), nil)
+		lamp.on = true
+		T.ok(M.quick(s, 1, { L = true }) ~= nil)
+		T.eq(lamp.on, true)
+		T.eq(M.quick(s, 1, {}), nil)
+		T.eq(M.at(s, "L"), compass)
+		T.eq(M.at(s, "1"), lamp)
+		T.eq(lamp.on, nil)
+		T.eq(M.quick(s, 1, {}), nil)
+		T.eq(M.at(s, "L"), lamp)
+		T.eq(M.at(s, "1"), compass)
+	end)
 	T.test("IN-15: расстояние, лимит и возврат", function()
 		local s = M.new()
 		T.ok(M.move(s, s.items[5], "2", 0, 0, false, {}) ~= nil)
