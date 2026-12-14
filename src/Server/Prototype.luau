@@ -124,6 +124,10 @@ end
 local function tickState(s: any, now: number, dt: number)
 	local h = s.h
 	local y = s.root.Position.Y
+	if Inventory.consumeArrival(s.player) then
+		s.air = false
+		s.peak = y
+	end
 	for id, point in s.grips do
 		if (s.root.Position - point).Magnitude > Config.HandDefs.Default.GripReach + Config.Climb.reachTolerance then
 			s.grips[id] = nil

@@ -24,7 +24,12 @@ local note = ""
 local untilTime = 0
 local chatEnabled = false
 local starterGui = game:GetService("StarterGui")
-local handLabels: { [string]: TextLabel } = {}
+local hub: Frame
+local hubScale: UIScale
+local waitForTeleport = 0
+local function cursorFree(): boolean
+	return UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.RightControl)
+end
 local previewSide = "L"
 local lamp: PointLight? = nil
 local compass: ViewportFrame? = nil
@@ -101,6 +106,44 @@ local function send(op: string, id: number?, dest: string?, x: number?, y: numbe
 		remote:FireServer(s.rev, op, id, dest, x, y)
 	end
 end
+local function requestHub(op: string)
+	if not hub.Visible or not s or s.run or V.open or UIS:GetFocusedTextBox() then
+		return
+	end
+	if op == "storage" then
+		local c = player.Character
+		local root = c and c:FindFirstChild("HumanoidRootPart")
+		if root and root:IsA("BasePart") and root.Anchored then
+			return
+		end
+	end
+	send(op)
+end
+local function hubButton(op: string, key: string, title: string, x: number, w: number, primary: boolean)
+	local btn = Instance.new("TextButton")
+	btn.Name = op
+	btn.Position = xy(x, 0)
+	btn.Size = xy(w, 42)
+	btn.Text = ""
+	btn.AutoButtonColor = true
+	btn.BackgroundColor3 = if primary then gold else ink
+	btn.BorderSizePixel = 0
+	local corner = Instance.new("UICorner")
+	corner.CornerRadius = UDim.new(0, 8)
+	corner.Parent = btn
+	local line = Instance.new("UIStroke")
+	line.ApplyStrokeMode = Enum.ApplyStrokeMode.Border
+	line.Color = if primary then cream else bronze
+	line.Thickness = 1.5
+	line.Parent = btn
+	local badge = rect(btn, 23, 21, 25, 25, earth, 5, bronze)
+	txt(badge, 12, 12, 24, key, 14, cream)
+	txt(btn, (w + 35) / 2, 21, w - 41, title, 14, if primary then ink else cream)
+	btn.Activated:Connect(function()
+		requestHub(op)
+	end)
+	btn.Parent = hub
+end
 local function zone(k: string, x: number, y: number, w: number, h: number, it: any?, i: number?)
 	table.insert(zones, { k = k, x = x, y = y, w = w, h = h, it = it, i = i })
 end
@@ -139,7 +182,8 @@ local function button(k: string, x: number, y: number, w: number, str: string)
 end
 local function rebuild()
 	stage:ClearAllChildren()
-	table.clear(handLabels)
+	hub.Visible = s ~= nil and not s.run and not V.open
+	player:SetAttribute("HubActive", hub.Visible)
 	table.clear(zones)
 	ghost = nil
 	local u = Instance.new("UIScale")
@@ -249,35 +293,12 @@ local function rebuild()
 			index += 1
 		end
 	end
-	for i, side in { "L", "R" } do
-		local x = cx + (if i == 1 then -91 else 91)
-		local it = M.at(s, side)
-		local card = rect(stage, x, 574, 173, 46, ink, 7, bronze)
-		txt(card, 28, 23, 50, if i == 1 then "ЛКМ" else "ПКМ", 13, gold)
-		handLabels[side] = txt(
-			card,
-			110,
-			23,
-			119,
-			if it
-				then M.catalog[it.k].name
-				elseif hands[side] and hands[side].state == "Gripping" then "Хват"
-				else "Свободна",
-			14,
-			cream
-		)
-		zone(side, x, 574, 173, 46, it)
-	end
-	if not s.run then
-		button("base", 121, 54, 158, "К сундуку")
-		button("storage", cx - 103, 627, 194, if s.storage then "Скрыть сундук" else "Хранилище")
-		button("start", cx + 103, 627, 194, "Начать вылазку  →")
-	end
 	button("exit", 985, 54, 38, "×")
-	hint = txt(stage, 520, 681, 1010, "", 16, cream)
+	hint = txt(stage, 520, 612, 1010, "", 16, cream)
 end
 local function resize()
 	local v = workspace.CurrentCamera.ViewportSize
+	hubScale.Scale = math.min(1, v.X / 660)
 	scale = math.min(v.X / 1050, v.Y / 710, 1.35)
 	local u = stage:FindFirstChildOfClass("UIScale")
 	if u then
@@ -338,7 +359,11 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 		return false
 	end
 	local held = V.held(side)
+	previewSide = side
 	if not V.open then
+		if hub.Visible and cursorFree() then
+			return true
+		end
 		if held then
 			send("use", held.id)
 			return true
@@ -353,10 +378,6 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 		toggle(false)
 	elseif t.k == "bind" then
 		send("bind", t.i)
-	elseif t.k == "storage" or t.k == "start" or t.k == "base" then
-		send(t.k)
-	elseif t.k == "L" or t.k == "R" then
-		previewSide = t.k
 	elseif hands[side].state == "Gripping" or dragging then
 		return true
 	elseif held then
@@ -375,13 +396,6 @@ local function preview()
 		return
 	end
 	local t, x, y = hit()
-	for side, l in handLabels do
-		local held = V.held(side)
-		l.Text = if held
-			then M.catalog[held.k].name
-			elseif hands[side].state == "Gripping" then "Хват"
-			else "Свободна"
-	end
 	local it = if dragging then dragging.it else V.held(previewSide) or V.held("L") or V.held("R")
 	local hovered = t and t.it
 	local msg = if s.storage
@@ -449,6 +463,16 @@ function V.start(h: any)
 	layer.AnchorPoint = Vector2.zero
 	layer.Size = UDim2.fromScale(1, 1)
 	layer.BackgroundTransparency = 1
+	hub = rect(gui, 0, 0, 381, 42, ink)
+	hub.Name = "HubActions"
+	hub.AnchorPoint = Vector2.new(0.5, 0)
+	hub.Position = UDim2.new(0.5, 0, 0, 16)
+	hub.BackgroundTransparency = 1
+	hub.Visible = false
+	hubScale = Instance.new("UIScale")
+	hubScale.Parent = hub
+	hubButton("start", "V", "НАЧАТЬ ВЫЛАЗКУ", 0, 200, true)
+	hubButton("storage", "H", "ХРАНИЛИЩЕ", 210, 171, false)
 	local shade = rect(gui, 0, 0, 1, 1, ink)
 	shade.AnchorPoint = Vector2.zero
 	shade.Size = UDim2.fromScale(1, 1)
@@ -465,11 +489,17 @@ function V.start(h: any)
 	blur = Instance.new("BlurEffect")
 	blur.Size = 0
 	blur.Parent = game.Lighting
+	resize()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 	remote.OnClientEvent:Connect(function(data, msg, effect)
 		s = data
 		untilTime = 0
 		dragging = nil
+		if effect == "storage" and s.storage then
+			waitForTeleport = os.clock() + 1
+			toggle(true)
+			return
+		end
 		if effect == "reset" or effect == "start" then
 			toggle(false)
 			return
@@ -508,6 +538,13 @@ function V.start(h: any)
 		end)
 	end
 	UIS.InputBegan:Connect(function(input, processed)
+		if not processed and hub.Visible then
+			if input.KeyCode == Enum.KeyCode.H then
+				requestHub("storage")
+			elseif input.KeyCode == Enum.KeyCode.V then
+				requestHub("start")
+			end
+		end
 		if processed or not V.open or not s or dragging then
 			return
 		end
@@ -527,7 +564,7 @@ function V.start(h: any)
 	Run.RenderStepped:Connect(function()
 		if V.open and s and s.storage and player.Character then
 			local root = player.Character:FindFirstChild("HumanoidRootPart") :: BasePart?
-			if root and (root.Position - s.base).Magnitude > M.distance then
+			if root and os.clock() >= waitForTeleport and (root.Position - s.base).Magnitude > M.distance then
 				s.storage = false
 				send("close")
 				rebuild()

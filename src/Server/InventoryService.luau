@@ -119,20 +119,21 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 	local it = if type(id) == "number" then M.byId(s, id) else nil
 	local msg: string? = nil
 	local effect: string? = nil
-	if op == "storage" then
-		a.storage = near and not a.storage
-		if not near then
-			msg = "Подойди к сундуку"
+	if op == "storage" and not s.run and not next(a.grip) then
+		if now >= a.baseTime then
+			a.baseTime = now + 0.4
+			root.CFrame = CFrame.new(a.chest.Position + Vector3.new(-4, 2, 2))
+			root.AssemblyLinearVelocity = Vector3.zero
+			root.AssemblyAngularVelocity = Vector3.zero
+			a.arrived = true
 		end
+		a.storage = (root.Position - a.chest.Position).Magnitude <= M.distance
+		if a.storage then effect = "storage" end
 	elseif op == "close" then
 		a.storage = false
 	elseif op == "start" and not s.run and M.depart(s) then
 		a.storage = false
 		effect = "start"
-	elseif op == "base" and not s.run and not next(a.grip) and now >= a.baseTime then
-		a.baseTime = now + 2
-		root.CFrame = CFrame.new(a.chest.Position + Vector3.new(-4, 2, 2))
-		root.AssemblyLinearVelocity = Vector3.zero
 	elseif op == "move" and it then
 		msg = M.move(s, it, dest, x, y, a.storage, a.grip)
 	elseif (op == "quick" or op == "bind") and type(id) == "number" and id >= 1 and id <= 4 and id % 1 == 0 then
@@ -209,6 +210,12 @@ local function join(p: Player)
 	if p.Character then
 		task.spawn(spawnChar, p.Character)
 	end
+end
+function Service.consumeArrival(p: Player): boolean
+	local a = sessions[p]
+	if not a or not a.arrived then return false end
+	a.arrived = false
+	return true
 end
 function Service.start(remote: RemoteEvent)
 	event = remote
