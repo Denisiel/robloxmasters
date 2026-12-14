@@ -29,6 +29,8 @@ M.catalog = {
 		desc = "Показать направление на север",
 	},
 	key = { name = "Ключ", w = 90, h = 52, max = 1, desc = "Старинный ключ" },
+	sun = { name = "Сердце солнца", w = 68, h = 80, max = 1, desc = "Восстановить 30 сил руки" },
+	moon = { name = "Осколок луны", w = 68, h = 80, max = 1, desc = "Восстановить 15 сил руки" },
 	relic = { name = "Реликвия", w = 68, h = 80, max = 1, desc = "Не опознано", unknown = true },
 	gear = { name = "Шестерня", w = 72, h = 72, max = 5, desc = "Материал" },
 } :: { [string]: any }
@@ -55,6 +57,7 @@ function M.new(): any
 	add("gear", 2, "store")
 	add("key", 1, "store")
 	add("relic", 1, "store")
+	s.items[#s.items].origin = 1
 	return s
 end
 
