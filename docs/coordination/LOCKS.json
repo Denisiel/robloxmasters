@@ -13,26 +13,5 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
-  },
-  {
-    "id": "c183b988-12f9-43a0-8a5c-dd2c0217911d",
-    "owner": "Denisiel",
-    "task": "INTRO-01",
-    "branch": "feature/intro-Denisiel",
-    "paths": [
-      "src/Client/Main.client.luau",
-      "src/First/Intro.client.luau",
-      "default.project.json",
-      "docs/HANDOFF.md",
-      "docs/CHANGELOG.md",
-      "docs/Intro.md"
-    ],
-    "systems": [
-      "startup",
-      "main-menu"
-    ],
-    "reason": "First launch: loading screen, main menu and Play to hub on a place copy.",
-    "created": "2026-12-14T20:51:03.627210+00:00",
-    "updated": "2026-12-14T20:51:03.627210+00:00"
   }
 ]

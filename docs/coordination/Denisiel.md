@@ -1,9 +1,9 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "INTRO-01",
-  "title": "First launch: loading screen, main menu and Play to hub on a place copy.",
+  "title": "Intro prototype in draft #9. Studio desktop check, tests 136/136.",
   "branch": "feature/intro-Denisiel",
   "systems": [
     "startup",
@@ -17,10 +17,10 @@
     "docs/CHANGELOG.md",
     "docs/Intro.md"
   ],
-  "updated": "2026-12-14T20:51:03.627210+00:00",
-  "commit": "",
-  "progress": "First launch: loading screen, main menu and Play to hub on a place copy.",
+  "updated": "2026-12-14T20:56:50.475893+00:00",
+  "commit": "bbfebcf09309d7219c21c3faf8773de768cb4ab6",
+  "progress": "Intro prototype in draft #9. Studio desktop check, tests 136/136.",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel reviews main menu before next stage."
 }
