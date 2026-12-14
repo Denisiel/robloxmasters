@@ -163,13 +163,21 @@ function M.quick(s: any, i: number, grip: any): string?
 	end
 	local held = M.at(s, hand)
 	local key = tostring(i)
+	local incoming = M.at(s, key)
 	if held then
-		if held.home ~= key or M.at(s, key) then
+		if incoming then
+			-- Обмен целых экземпляров без промежуточного размещения и слияния стопок.
+			held.p, incoming.p = key, hand
+			held.home, incoming.home = nil, key
+			held.on = nil
+			return nil
+		end
+		if held.home ~= key then
 			return "Место занято"
 		end
 		return M.move(s, held, key, 0, 0, false, grip)
 	end
-	return M.move(s, M.at(s, key), hand, 0, 0, false, grip)
+	return M.move(s, incoming, hand, 0, 0, false, grip)
 end
 
 function M.depart(s: any): boolean
