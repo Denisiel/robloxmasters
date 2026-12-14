@@ -1,6 +1,8 @@
 --!strict
 local Players = game:GetService("Players")
 local M = require(game.ReplicatedStorage.Shared.Inventory)
+local R = require(game.ReplicatedStorage.Shared.RunRules)
+local Expedition = require(script.Parent.Expedition)
 local Service = {}
 local sessions: { [Player]: any } = {}
 local event: RemoteEvent
@@ -11,15 +13,29 @@ local function live(p: Player): BasePart?
 end
 local function send(p: Player, a: any, msg: string?, effect: string?)
 	local s = a.s
+	R.refresh(s, os.time())
 	local items = {}
 	for _, it in s.items do
-		if it.p ~= "store" or a.storage then
+		if (it.p ~= "store" and it.p ~= "inbox") or a.storage then
 			table.insert(items, it)
 		end
 	end
 	event:FireClient(
 		p,
-		{ items = items, run = s.run, bind = s.bind, rev = s.rev, storage = a.storage, base = a.chest.Position },
+		{
+			items = items,
+			run = s.run,
+			bind = s.bind,
+			rev = s.rev,
+			storage = a.storage,
+			base = a.chest.Position,
+			report = a.report,
+			destination = a.destination,
+			zone = if s.run then a.stats.zone else 0,
+			loot = a.queue and a.queue[1],
+			coins = s.coins,
+			xp = s.xp,
+		},
 		msg,
 		effect
 	)
@@ -35,9 +51,13 @@ local function box(name: string, size: Vector3, pos: Vector3, color: Color3): Pa
 	part.Parent = workspace
 	return part
 end
-local function pickup(it: any, pos: Vector3)
+local function pickup(it: any, pos: Vector3, folder: Instance?)
 	local part = box(M.catalog[it.k].name, Vector3.new(1.25, 1, 1), pos, Color3.fromRGB(193, 140, 77))
 	part.CanCollide = false
+	part.CanQuery = false
+	if folder then
+		part.Parent = folder
+	end
 	local prompt = Instance.new("ProximityPrompt")
 	prompt.ActionText = "Взять"
 	prompt.ObjectText = part.Name .. " ×" .. it.n
@@ -51,26 +71,7 @@ local function pickup(it: any, pos: Vector3)
 			return
 		end
 		local s = a.s
-		for _, o in s.items do
-			if o.p ~= "store" and o.k == it.k and o.n < M.catalog[o.k].max then
-				local n = math.min(it.n, M.catalog[o.k].max - o.n)
-				o.n += n
-				it.n -= n
-				if it.n == 0 then
-					break
-				end
-			end
-		end
-		if it.n > 0 then
-			for _, side in { "L", "R" } do
-				if not M.at(s, side) and not a.grip[side] then
-					s.serial += 1
-					table.insert(s.items, { id = s.serial, k = it.k, n = it.n, safe = 0, x = 0, y = 0, p = side })
-					it.n = 0
-					break
-				end
-			end
-		end
+		it.n -= R.award(s, it, a.grip, M.catalog)
 		s.rev += 1
 		if it.n == 0 then
 			used = true
@@ -81,9 +82,11 @@ local function pickup(it: any, pos: Vector3)
 			send(p, a, "Освободи руку")
 		end
 	end)
-	game:GetService("Debris"):AddItem(part, 180)
+	if not folder then
+		game:GetService("Debris"):AddItem(part, 180)
+	end
 end
-function Service.grip(p: Player, side: string, held: boolean): boolean
+function Service.grip(p: Player, side: string, held: boolean, gate: Part?): boolean
 	local a = sessions[p]
 	if not a then
 		return false
@@ -91,6 +94,7 @@ function Service.grip(p: Player, side: string, held: boolean): boolean
 	if held and M.at(a.s, side) then
 		return false
 	end
+	a.portal[side] = if held then gate else nil
 	a.grip[side] = if held then true else nil
 	return true
 end
@@ -119,7 +123,23 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 	local it = if type(id) == "number" then M.byId(s, id) else nil
 	local msg: string? = nil
 	local effect: string? = nil
-	if op == "storage" and not s.run and not next(a.grip) then
+	if a.report and op ~= "dismiss" then
+		send(p, a)
+		return
+	end
+	if op == "gate" then
+		Expedition.activate(p, a, root)
+		return
+	elseif op == "dismiss" then
+		a.report = nil
+	elseif op == "choose" and s.run and a.queue[1] then
+		local drop = if type(id) == "number" then a.queue[1][id] else nil
+		if id == 0 or (drop and R.award(s, drop, a.grip, M.catalog) > 0) then
+			table.remove(a.queue, 1)
+		else
+			msg = "Освободи руку"
+		end
+	elseif op == "storage" and not s.run and not next(a.grip) then
 		if now >= a.baseTime then
 			a.baseTime = now + 0.4
 			root.CFrame = CFrame.new(a.chest.Position + Vector3.new(-4, 2, 2))
@@ -128,11 +148,14 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 			a.arrived = true
 		end
 		a.storage = (root.Position - a.chest.Position).Magnitude <= M.distance
-		if a.storage then effect = "storage" end
+		if a.storage then
+			effect = "storage"
+		end
 	elseif op == "close" then
 		a.storage = false
-	elseif op == "start" and not s.run and M.depart(s) then
+	elseif op == "start" and not s.run and not next(a.grip) and M.depart(s) then
 		a.storage = false
+		Expedition.begin(a, root)
 		effect = "start"
 	elseif op == "move" and it then
 		msg = M.move(s, it, dest, x, y, a.storage, a.grip)
@@ -142,11 +165,14 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 		else
 			s.bind[id] = if s.bind[id] == "L" then "R" else "L"
 		end
-	elseif it and it.p ~= "store" and op == "delete" then
+	elseif it and (it.p ~= "store" and it.p ~= "inbox" or a.storage) and op == "delete" then
 		M.remove(s, it)
-	elseif it and s.run and it.p ~= "store" and op == "drop" then
+	elseif it and s.run and it.p ~= "store" and it.p ~= "inbox" and op == "drop" then
 		M.remove(s, it)
-		pickup({ k = it.k, n = it.n }, root.Position + root.CFrame.LookVector * 2)
+		pickup(
+			{ k = it.k, n = it.n, origin = it.origin, variant = it.variant },
+			root.Position + root.CFrame.LookVector * 2
+		)
 	elseif it and (it.p == "L" or it.p == "R") and not a.grip[it.p] and op == "use" then
 		if it.k == "food" then
 			effect = it.p
@@ -182,8 +208,18 @@ local function join(p: Player)
 		band.Material = Enum.Material.Metal
 		band.Parent = chest
 	end
-	local a: any =
-		{ s = M.new(), chest = chest, index = index, storage = false, grip = {}, tokens = 24, last = os.clock(), baseTime = 0 }
+	local a: any = {
+		s = M.new(),
+		portal = {},
+		queue = {},
+		chest = chest,
+		index = index,
+		storage = false,
+		grip = {},
+		tokens = 24,
+		last = os.clock(),
+		baseTime = 0,
+	}
 	sessions[p] = a
 	local function spawnChar(c: Model)
 		local h = c:WaitForChild("Humanoid") :: Humanoid
@@ -196,6 +232,10 @@ local function join(p: Player)
 		end
 		h.Died:Connect(function()
 			if p.Character ~= c then
+				return
+			end
+			if a.s.run then
+				Expedition.finish(p, a, false)
 				return
 			end
 			M.returnHome(a.s)
@@ -213,7 +253,9 @@ local function join(p: Player)
 end
 function Service.consumeArrival(p: Player): boolean
 	local a = sessions[p]
-	if not a or not a.arrived then return false end
+	if not a or not a.arrived then
+		return false
+	end
 	a.arrived = false
 	return true
 end
@@ -223,6 +265,9 @@ function Service.start(remote: RemoteEvent)
 	Players.PlayerAdded:Connect(join)
 	Players.PlayerRemoving:Connect(function(p)
 		if sessions[p] then
+			if sessions[p].s.run then
+				Expedition.finish(p, sessions[p], false, true)
+			end
 			sessions[p].chest:Destroy()
 			sessions[p] = nil
 		end
@@ -230,6 +275,6 @@ function Service.start(remote: RemoteEvent)
 	for _, p in Players:GetPlayers() do
 		join(p)
 	end
-	pickup({ k = "ore", n = 8 }, Vector3.new(-5, 1, -9))
+	Expedition.start(sessions, send, live, pickup)
 end
 return Service

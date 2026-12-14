@@ -101,7 +101,7 @@ local function step(dt: number): ()
 		line.BackgroundTransparency = 1 - strength * 0.65
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
-	local cursorFree = Players.LocalPlayer:GetAttribute("BagOpen") == true
+	local cursorFree = Players.LocalPlayer:GetAttribute("RunModal") == true or Players.LocalPlayer:GetAttribute("BagOpen") == true
 		or (Players.LocalPlayer:GetAttribute("HubActive") == true
 			and (UserInputService:IsKeyDown(Enum.KeyCode.LeftControl) or UserInputService:IsKeyDown(Enum.KeyCode.RightControl)))
 	UserInputService.MouseBehavior = if cursorFree then Enum.MouseBehavior.Default else Enum.MouseBehavior.LockCenter

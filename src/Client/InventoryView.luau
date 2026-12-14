@@ -26,6 +26,8 @@ local chatEnabled = false
 local starterGui = game:GetService("StarterGui")
 local hub: Frame
 local hubScale: UIScale
+local journey = require(script.Parent.RunView)
+local page = 0
 local waitForTeleport = 0
 local function cursorFree(): boolean
 	return UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.RightControl)
@@ -182,7 +184,7 @@ local function button(k: string, x: number, y: number, w: number, str: string)
 end
 local function rebuild()
 	stage:ClearAllChildren()
-	hub.Visible = s ~= nil and not s.run and not V.open
+	hub.Visible = s ~= nil and not s.run and not V.open and not player:GetAttribute("RunModal")
 	player:SetAttribute("HubActive", hub.Visible)
 	table.clear(zones)
 	ghost = nil
@@ -277,15 +279,46 @@ local function rebuild()
 	local index = 0
 	if s.storage then
 		rect(stage, 202, 337, 344, 456, ink, 18, bronze)
-		txt(stage, 202, 151, 320, "ХРАНИЛИЩЕ", 21, cream)
-		txt(stage, 202, 181, 320, "Перетащи вещи в рюкзак и обратно", 13, gold)
+		local count, inbox = 0, 0
+		for _, it in s.items do
+			if it.p == "store" then
+				count += 1
+			elseif it.p == "inbox" then
+				inbox += 1
+			end
+		end
+		local pages = math.max(1, math.ceil(count / 9))
+		page = math.clamp(page, 0, pages - 1)
+		txt(stage, 202, 148, 220, "ХРАНИЛИЩЕ  " .. (page + 1) .. "/" .. pages, 18, cream)
+		txt(
+			stage,
+			202,
+			181,
+			320,
+			if inbox > 0
+				then "В очереди на 24 ч · " .. inbox
+				else "Перетащи вещи в рюкзак и обратно",
+			13,
+			gold
+		)
 		zone("store", 202, 337, 344, 456)
+		if page > 0 then
+			button("prev", 63, 148, 38, "‹")
+		end
+		if page + 1 < pages then
+			button("next", 341, 148, 38, "›")
+		end
+		index = -page * 9
 	end
 	for _, it in s.items do
 		local d = M.catalog[it.k]
 		if it.p == "bag" then
 			chip(it, cx + it.x, cy + it.y, d.w - 2, d.h - 2)
 		elseif it.p == "store" and s.storage then
+			if index < 0 or index >= 9 then
+				index += 1
+				continue
+			end
 			local x = 100 + index % 3 * 102
 			local y = 252 + math.floor(index / 3) * 103
 			chip(it, x, y, 88, 88)
@@ -358,6 +391,9 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 		end
 		return false
 	end
+	if player:GetAttribute("RunModal") then
+		return true
+	end
 	local held = V.held(side)
 	previewSide = side
 	if not V.open then
@@ -376,6 +412,9 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 	end
 	if t.k == "exit" then
 		toggle(false)
+	elseif t.k == "prev" or t.k == "next" then
+		page += if t.k == "next" then 1 else -1
+		rebuild()
 	elseif t.k == "bind" then
 		send("bind", t.i)
 	elseif hands[side].state == "Gripping" or dragging then
@@ -445,7 +484,8 @@ local function preview()
 	end
 	g.BackgroundColor3 = if valid then green else red
 end
-function V.start(h: any)
+function V.start(h: any, travel: (Vector3) -> ())
+	journey.init(send)
 	-- Tab и цифровые клавиши принадлежат рюкзаку.
 	starterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 	starterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
@@ -493,14 +533,27 @@ function V.start(h: any)
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 	remote.OnClientEvent:Connect(function(data, msg, effect)
 		s = data
+		player:SetAttribute("RunZone", s.zone)
+		journey.update(s, effect, msg)
+		if data.destination and (effect == "start" or effect == "transition" or effect == "success") then
+			travel(data.destination)
+		end
 		untilTime = 0
 		dragging = nil
 		if effect == "storage" and s.storage then
+			page = 0
 			waitForTeleport = os.clock() + 1
 			toggle(true)
 			return
 		end
-		if effect == "reset" or effect == "start" then
+		if
+			effect == "reset"
+			or effect == "start"
+			or effect == "death"
+			or effect == "transition"
+			or effect == "success"
+			or s.loot
+		then
 			toggle(false)
 			return
 		end
@@ -515,7 +568,7 @@ function V.start(h: any)
 		rebuild()
 	end)
 	keys.bind("Inventory", function(_, state)
-		if UIS:GetFocusedTextBox() then
+		if UIS:GetFocusedTextBox() or player:GetAttribute("RunModal") then
 			return Enum.ContextActionResult.Pass
 		end
 		if state == Enum.UserInputState.Begin then
@@ -525,7 +578,7 @@ function V.start(h: any)
 	end)
 	for i = 1, 4 do
 		keys.bind("Quick" .. i, function(_, state)
-			if UIS:GetFocusedTextBox() then
+			if UIS:GetFocusedTextBox() or player:GetAttribute("RunModal") then
 				return Enum.ContextActionResult.Pass
 			end
 			if state == Enum.UserInputState.Begin and s and not dragging then
@@ -538,6 +591,19 @@ function V.start(h: any)
 		end)
 	end
 	UIS.InputBegan:Connect(function(input, processed)
+		if player:GetAttribute("RunModal") then
+			return
+		end
+		if
+			input.KeyCode == Enum.KeyCode.E
+			and s
+			and s.run
+			and not V.open
+			and not UIS:GetFocusedTextBox()
+			and (hands.L.state == "Gripping" or hands.R.state == "Gripping")
+		then
+			send("gate")
+		end
 		if not processed and hub.Visible then
 			if input.KeyCode == Enum.KeyCode.H then
 				requestHub("storage")

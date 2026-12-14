@@ -125,7 +125,20 @@ function Hud.update(c: Model, y: number)
 		end
 		table.clear(timers)
 	end
-	pin.Position = UDim2.fromScale(0.5, 1 - math.clamp(y / summit, 0, 1))
+	pin.Position = UDim2.fromScale(
+		0.5,
+		1
+			- math.clamp(
+				y
+					/ (
+						if (game.Players.LocalPlayer:GetAttribute("RunZone") or 0) > 0
+							then require(game.ReplicatedStorage.Shared.RunRules).height
+							else summit
+					),
+				0,
+				1
+			)
+	)
 	local now = os.clock()
 	local i = 1
 	while i <= #timers do
