@@ -120,11 +120,113 @@ local function build(k: string): Model
 	return m
 end
 
-function Models.draw(parent: Instance, k: string, x: number, y: number, scale: number): ViewportFrame
-	if not templates[k] then
-		templates[k] = build(k)
+local library = game:GetService("ReplicatedStorage")
+local tags = game:GetService("CollectionService")
+local function imported(source: Instance): Model?
+	if not (source:IsA("Model") or source:IsA("BasePart")) or not source.Archivable then
+		return nil
 	end
-	local model = templates[k]:Clone()
+	local copy = source:Clone()
+	local model: Model
+	if copy:IsA("Model") then
+		model = copy
+	else
+		model = Instance.new("Model")
+		copy.Parent = model
+	end
+	for _, tag in model:GetTags() do
+		model:RemoveTag(tag)
+	end
+	local count = 0
+	for _, o in model:GetDescendants() do
+		if not o:IsDescendantOf(model) then
+			continue
+		end
+		for _, tag in o:GetTags() do
+			o:RemoveTag(tag)
+		end
+		if o:IsA("BasePart") then
+			count += 1
+			o.Anchored = true
+			o.CanCollide = false
+			o.CanQuery = false
+			o.CanTouch = false
+			o.CastShadow = false
+		elseif
+			not (
+				o:IsA("Folder")
+				or o:IsA("Model")
+				or o:IsA("DataModelMesh")
+				or o:IsA("SurfaceAppearance")
+				or o:IsA("Decal")
+				or o:IsA("Bone")
+				or o:IsA("Attachment")
+			)
+		then
+			o:Destroy()
+		end
+	end
+	if count == 0 then
+		model:Destroy()
+		return nil
+	end
+	local bounds, size = model:GetBoundingBox()
+	local longest = math.max(size.X, size.Y, size.Z)
+	if not (longest > 0 and longest < math.huge) then
+		model:Destroy()
+		return nil
+	end
+	model:PivotTo(CFrame.new(-bounds.Position) * model:GetPivot())
+	model:ScaleTo(model:GetScale() * 3 / longest)
+	return model
+end
+
+local function make(k: string): Model
+	local assets = library:FindFirstChild("Assets")
+	local items = assets and assets:FindFirstChild("Items")
+	local source = items and items:FindFirstChild(k)
+	if source then
+		local ok, result = pcall(imported, source)
+		if ok and result then
+			return result
+		end
+		warn("Не удалось загрузить модель предмета " .. k)
+	end
+	return build(k)
+end
+local function clone(k: string): Model
+	if not templates[k] then
+		templates[k] = make(k)
+	end
+	return templates[k]:Clone()
+end
+local function decorate(o: Instance)
+	if not o:IsA("BasePart") or not o:IsDescendantOf(workspace) or o:FindFirstChild("ItemVisual") then
+		return
+	end
+	local k = o:GetAttribute("ItemKey")
+	if type(k) ~= "string" then
+		return
+	end
+	local model = clone(k)
+	model.Name = "ItemVisual"
+	local size = model:GetExtentsSize()
+	model:ScaleTo(model:GetScale() * 1.65 / math.max(size.X, size.Y, size.Z))
+	local bounds = model:GetBoundingBox()
+	local target = o.CFrame * CFrame.Angles(0, 0.38, 0)
+	model:PivotTo(target * CFrame.new(-bounds.Position) * model:GetPivot())
+	model.Parent = o
+	o.LocalTransparencyModifier = 1
+end
+function Models.start()
+	tags:GetInstanceAddedSignal("ExpeditionPickup"):Connect(decorate)
+	for _, o in tags:GetTagged("ExpeditionPickup") do
+		decorate(o)
+	end
+end
+
+function Models.draw(parent: Instance, k: string, x: number, y: number, scale: number): ViewportFrame
+	local model = clone(k)
 	local view = Instance.new("ViewportFrame")
 	view.Name = "Item_" .. k
 	view.BackgroundTransparency = 1
@@ -143,7 +245,7 @@ function Models.draw(parent: Instance, k: string, x: number, y: number, scale: n
 	local roll = if k == "key" then 0.46 elseif k == "compass" then 0 else -0.12
 	local facing = rot(0, 0, roll) * rot(-0.34, tilt, 0)
 	local radius = 0
-	for _, p in model:GetChildren() do
+	for _, p in model:GetDescendants() do
 		if not p:IsA("BasePart") then
 			continue
 		end

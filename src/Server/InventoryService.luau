@@ -74,8 +74,10 @@ local function pickup(it: any, pos: Vector3, folder: Instance?)
 	prompt.ObjectText = part.Name .. " ×" .. it.n
 	prompt.MaxActivationDistance = 7
 	local anchor = Instance.new("Attachment", part)
-	anchor.Position = Vector3.new(0, 1.3, 0)
+	anchor.WorldPosition = part.Position + Vector3.new(0, 2.4, 0)
 	prompt.Parent = anchor
+	part:SetAttribute("ItemKey", it.k)
+	part:AddTag("ExpeditionPickup")
 	local used = false
 	prompt.Triggered:Connect(function(p)
 		local a = sessions[p]
@@ -89,6 +91,9 @@ local function pickup(it: any, pos: Vector3, folder: Instance?)
 			or (it.zone and it.zone ~= a.stats.zone)
 			or (part.Position - root.Position).Magnitude > 7
 		then
+			return
+		end
+		if a.storage or a.report then
 			return
 		end
 		local s = a.s
@@ -175,6 +180,9 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 		else
 			msg = "Освободи руку"
 		end
+	elseif op == "chest" and near and not next(a.grip) then
+		a.storage = true
+		effect = "storage"
 	elseif op == "storage" and not s.run and not next(a.grip) then
 		if now >= a.baseTime then
 			a.baseTime = now + 0.4
@@ -273,6 +281,9 @@ local function join(p: Player)
 				return
 			end
 			if a.s.run then
+				if c:GetAttribute("FallDeath") then
+					a.cause = "Падение с высоты"
+				end
 				Expedition.finish(p, a, false, false, a.direct)
 				a.direct = nil
 				return

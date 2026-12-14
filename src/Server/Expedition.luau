@@ -90,7 +90,7 @@ local function build(index: number)
 	end
 	part(folder, "Terrace", V(38, 3, 35), base + V(0, 58.5, -112), stone, true)
 	local cloud = part(folder, "Veil", V(20, 12, 3), base + V(0, 66, -127), C(224, 217, 201), false)
-	cloud.Transparency = 0.38
+	cloud.Transparency = if index < #R.names then 0.38 else 1
 	portal(z, if math.random() < 0.5 then -1 else 1)
 	return z
 end
@@ -132,12 +132,23 @@ local function pack(a: any, loot: any, pos: Vector3)
 	prompt.ActionText = "Открыть"
 	prompt.ObjectText = "Потерянный рюкзак"
 	prompt.MaxActivationDistance = 7
-	prompt.Parent = bag
+	local anchor = Instance.new("Attachment", bag)
+	anchor.Position = V(0, 2.6, 0)
+	prompt.Parent = anchor
 	local taken = false
 	prompt.Triggered:Connect(function(p)
 		local b = sessions[p]
 		local r = live(p)
-		if taken or not b or not b.s.run or not r or (r.Position - bag.Position).Magnitude > 7 then
+		if
+			taken
+			or not bag.Parent
+			or not b
+			or b.stats == nil
+			or b.stats.zone ~= z.index
+			or not b.s.run
+			or not r
+			or (r.Position - bag.Position).Magnitude > 7
+		then
 			return
 		end
 		taken = true

@@ -371,6 +371,7 @@ local function toggle(value: boolean)
 		end
 	end
 	V.open = value
+	game:GetService("ProximityPromptService").Enabled = not value and not player:GetAttribute("RunModal")
 	dragging = nil
 	untilTime = 0
 	player:SetAttribute("BagOpen", value)
@@ -521,6 +522,25 @@ local function preview()
 end
 function V.start(h: any, travel: (Vector3) -> ())
 	journey.init(send)
+	Models.start()
+	task.spawn(function()
+		local chest = workspace:WaitForChild("Storage_" .. player.UserId, 15)
+		if not chest or not chest:IsA("BasePart") then
+			return
+		end
+		local anchor = Instance.new("Attachment", chest)
+		anchor.Position = Vector3.new(0, 2.3, 0)
+		local prompt = Instance.new("ProximityPrompt")
+		prompt.ActionText = "Открыть"
+		prompt.ObjectText = "Хранилище"
+		prompt.MaxActivationDistance = 6.5
+		prompt.Parent = anchor
+		prompt.Triggered:Connect(function()
+			if s and not s.run and not V.open and not player:GetAttribute("RunModal") then
+				send("chest")
+			end
+		end)
+	end)
 	-- Tab и цифровые клавиши принадлежат рюкзаку.
 	starterGui:SetCoreGuiEnabled(Enum.CoreGuiType.PlayerList, false)
 	starterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Backpack, false)
@@ -567,9 +587,14 @@ function V.start(h: any, travel: (Vector3) -> ())
 	resize()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 	remote.OnClientEvent:Connect(function(data, msg, effect)
+		if (effect == "boss" or effect == "rare") and s and s.rev == data.rev then
+			journey.update(data, effect, msg)
+			return
+		end
 		s = data
 		player:SetAttribute("RunZone", s.zone)
 		journey.update(s, effect, msg)
+		game:GetService("ProximityPromptService").Enabled = not V.open and not player:GetAttribute("RunModal")
 		if data.destination and (effect == "start" or effect == "transition" or effect == "success") then
 			travel(data.destination)
 		end

@@ -53,7 +53,7 @@ local function spawnSpirit(z: any, b: any)
 	model.Name = b.spec.names[z.index]
 	model.Parent = z.folder
 	local color = if z.index == 1 then C(255, 176, 68) else C(95, 222, 247)
-	local k = b.kind * 0.44 + 0.66
+	local k = b.kind * 0.3 + 0.6
 	local function shape(name: string, dim: Vector3, pos: Vector3, tint: Color3)
 		return E.part(model, name, dim * k, b.home + pos * k, tint, false)
 	end
@@ -244,7 +244,13 @@ local function step(z: any, b: any, now: number, dt: number)
 	local goal = if r then r.Position + V(0, 1.4, 0) else b.home
 	local delta = goal - b.pos
 	local distance = delta.Magnitude
-	local gap = if r then 3.6 else 0
+	local gap = if r then 4.65 else 0
+	if r and distance < gap - 0.1 and distance > 0.05 then
+		local away = b.pos - delta.Unit * math.min(12 * dt, gap - distance)
+		if clear(chosen, b.pos, away) then
+			b.pos = away
+		end
+	end
 	if distance > gap + 0.05 then
 		local nextPos = b.pos + delta.Unit * math.min(20 * dt, distance - gap)
 		if r and not clear(chosen, b.pos, nextPos) then
@@ -281,15 +287,12 @@ function A.start(sessions: any, notify: any, getRoot: any)
 			if not z.spirits then
 				z.spirits = {}
 				for i, offset in { V(-6, 24, -28), V(6, 42, -55), V(0, 66, -110) } do
-					table.insert(
-						z.spirits,
-						{
-							kind = i,
-							spec = specs[i],
-							home = z.base + offset,
-							after = if i == 3 then now + math.random(14, 22) else now,
-						}
-					)
+					table.insert(z.spirits, {
+						kind = i,
+						spec = specs[i],
+						home = z.base + offset,
+						after = if i == 3 then now + math.random(14, 22) else now,
+					})
 				end
 			end
 			local boss = z.spirits[3]

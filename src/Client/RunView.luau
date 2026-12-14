@@ -10,11 +10,12 @@ local banner: TextLabel
 local notice: TextLabel
 local rare: TextLabel
 local send: any
+local Models = require(script.Parent.ItemModels)
 local serial = 0
 local buddy: number? = nil
 local marker: BillboardGui
 local title: TextLabel
-local function row(parent: Instance, y: number, str: string, n: number, action: any?): any
+local function row(parent: Instance, y: number, str: string, n: number, action: any?, item: any?): any
 	local b: any = if action then Instance.new("TextButton") else Instance.new("TextLabel")
 	b.Position = UDim2.fromOffset(20, y)
 	b.Size = UDim2.new(1, -40, 0, 34)
@@ -28,6 +29,20 @@ local function row(parent: Instance, y: number, str: string, n: number, action: 
 	if action then
 		b.Activated:Connect(action)
 		Instance.new("UICorner", b)
+	end
+	if item then
+		local preview = Models.draw(b, item.k, 23, 17, 0.44)
+		preview.Active = false
+		if item.k == "relic" then
+			local q = Instance.new("TextLabel")
+			q.Size = UDim2.fromScale(1, 1)
+			q.BackgroundTransparency = 1
+			q.TextColor3 = cream
+			q.Text = "?"
+			q.TextSize = 15
+			q.Font = Enum.Font.GothamBold
+			q.Parent = preview
+		end
 	end
 	b.Parent = parent
 	return b
@@ -136,8 +151,8 @@ local function shop(s: any, msg: string?)
 	list.Size = UDim2.new(1, 0, 0, 225)
 	list.Parent = modal
 	local y = 0
-	local function line(t: string, action: any?)
-		row(list, y, t, 14, action)
+	local function line(t: string, action: any?, item: any?)
+		row(list, y, t, 14, action, item)
 		y += 40
 	end
 	local function name(it: any): string
@@ -146,6 +161,7 @@ local function shop(s: any, msg: string?)
 	local ids = {}
 	local total = 0
 	local confirm: any
+	local coinsInput: TextBox? = nil
 	if k == "party" and data.partner then
 		line(data.partner .. "  ·  Выйти из группы", function()
 			send("unpair")
@@ -162,12 +178,42 @@ local function shop(s: any, msg: string?)
 	elseif k == "trade" then
 		line(data.name .. "   ·   " .. data.payment .. " мон.   " .. (if data.confirmed then "✓" else "…"))
 		for _, it in data.theirs do
-			line(name(it) .. "  ×" .. it.n)
+			line(name(it) .. "  ×" .. it.n, nil, it)
 		end
 		line("Твоё предложение  ·  нажми для добавления")
-		line("Монеты   " .. data.coins .. "   +10", function()
-			send("coin", if data.coins >= s.coins then 0 else math.min(data.coins + 10, s.coins))
+		local edit = row(list, y, "Монеты", 14)
+		edit.Position = UDim2.fromOffset(22, y)
+		edit.Size = UDim2.fromOffset(90, 34)
+		local field = Instance.new("TextBox")
+		field.Position = UDim2.fromOffset(118, y)
+		field.Size = UDim2.fromOffset(140, 34)
+		field.Text = tostring(data.coins)
+		field.TextSize = 16
+		field.Font = Enum.Font.GothamMedium
+		field.BackgroundColor3 = Color3.fromRGB(54, 40, 31)
+		field.TextColor3 = cream
+		field.Parent = list
+		coinsInput = field
+		Instance.new("UICorner", field)
+		local function apply()
+			local n = tonumber(field.Text)
+			if n and n >= 0 and n % 1 == 0 and n <= s.coins then
+				if n ~= data.coins then
+					send("coin", n)
+				end
+			else
+				field.Text = tostring(data.coins)
+			end
+		end
+		field.FocusLost:Connect(function(enter)
+			if enter then
+				apply()
+			end
 		end)
+		local set = row(list, y, "Указать", 14, apply)
+		set.Position = UDim2.fromOffset(266, y)
+		set.Size = UDim2.fromOffset(134, 34)
+		y += 40
 	end
 	if k == "sell" or k == "identify" or k == "trade" then
 		for _, it in s.items do
@@ -178,12 +224,12 @@ local function shop(s: any, msg: string?)
 				if it.k == "relic" then
 					line(name(it) .. "   ◆ " .. R.cost(it), function()
 						send("identify", it.id)
-					end)
+					end, it)
 				end
 			elseif k == "trade" and not it.bound then
 				line(name(it) .. "   " .. (data.mine[tostring(it.id)] or 0) .. "/" .. it.n, function()
 					send("offer", it.id)
-				end)
+				end, it)
 			elseif k == "sell" then
 				local price = R.price[it.k] * it.n
 				local label = name(it) .. " ×" .. it.n .. "   ◆ " .. price
@@ -200,7 +246,7 @@ local function shop(s: any, msg: string?)
 						btn.Text = "✓   " .. label
 					end
 					confirm.Text = "SELL   +" .. total
-				end)
+				end, it)
 				y += 40
 			end
 		end
@@ -221,6 +267,10 @@ local function shop(s: any, msg: string?)
 		end)
 	elseif k == "trade" or k == "invite" or k == "join" then
 		row(modal, 324, if data.accepted then "ПОДТВЕРЖДЕНО" else "ПРИНЯТЬ", 16, function()
+			if coinsInput and tonumber(coinsInput.Text) ~= data.coins then
+				V.toast("Сначала укажи сумму", 2)
+				return
+			end
 			send("accept")
 		end)
 	end
@@ -328,7 +378,8 @@ function V.update(s: any, effect: string?, msg: string?)
 				then nil
 				else function()
 					send("choose", i)
-				end
+				end,
+			it
 		)
 	end
 	row(modal, 369, if stat then "В ХАБ" else "×   ПРОПУСТИТЬ", 16, function()
