@@ -16,5 +16,7 @@ if RunService:IsStudio() then
 	if Config.Debug.BuildTestArena then
 		local TestStand: any = (require :: any)(dev:WaitForChild("TestStand"))
 		TestStand.build()
+		local prototype = require(script.Parent:WaitForChild("Prototype"))
+		prototype.start(Remotes.get("PrototypeAction"))
 	end
 end

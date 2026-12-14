@@ -3,6 +3,20 @@
 local Config = require("../../src/Shared/Config")
 
 return function(T: any)
+	T.test("P1: Space не перехватывается рывком, действия не конфликтуют", function()
+		local used: { [string]: string } = {}
+		for action, keys in Config.Controls do
+			for _, key in keys do
+				T.ok(not used[key], key .. " назначена дважды")
+				used[key] = action
+			end
+		end
+		T.eq(used.Space, "Mantle")
+		T.eq(used.LeftAlt, "Dash")
+		T.eq(used.RightAlt, "Dash")
+		T.eq(Config.SpriteHands.DASH_COOLDOWN, 10)
+		T.eq(Config.Prototype.mantleTime, 0.3)
+	end)
 	T.test("значения ТЗ 4.3, 4.4, 4.10", function()
 		local climb = Config.Climb
 		T.eq(climb.staminaMax, 100)
