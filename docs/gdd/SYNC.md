@@ -1,25 +1,36 @@
-# Синхронизация Miro — 2026-12-14
+# Бездушные · Навигация по ТЗ
 
-Разделы 00–01 сохранены в v0.1. Текущие 02–07 (v0.2) сверены с Miro обратным чтением после нормализации Markdown и пробелов. Файлы context/ — исторический снимок №1–32. При расхождениях по изменённым правилам используйте текущие разделы.
+14.12.2026 · Визуальные решения — концепты. TEST — параметры прототипа. CODE — статический аудит. PLANNED — тесты не запускались.
 
-- [00_DEVELOPER_INSTRUCTIONS](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338395)
-- [01_GAME_VISION](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338396)
-- [02_CORE_GAMEPLAY_LOOP](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338397)
-- [03_EXPEDITION_SYSTEM](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338398)
-- [04_PLAYER_PROGRESSION](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338399)
-- [05_EXPEDITION_INVENTORY](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338400)
-- [06_WORLD_MULTIPLAYER](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338401)
-- [07_ECONOMY_AND_TRADE](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693327557730)
+- [01 — GAME VISION](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338396)
+- [02 — CORE GAMEPLAY LOOP](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338397)
+- [03 — EXPEDITION SYSTEM](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338398)
+- [04 — PLAYER PROGRESSION](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338399)
+- [05 — EXPEDITION INVENTORY](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338400)
+- [06 — WORLD & MULTIPLAYER](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338401)
+- [07 — ECONOMY & TRADE](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693327557730)
+- [08 — Передвижение и лазание](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086210)
+- [09 — Бой и здоровье](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086211)
+- [10 — Игровое оружие](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086212)
+- [11 — Мобы и боссы](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086213)
+- [12 — Хаб и личная зона](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086214)
+- [13 — Интерфейс и HUD](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086215)
+- [14 — Серверы и совместная игра](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086216)
+- [15 — Тестовый баланс V0.1](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086217)
+- [16 — План тестирования](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086218)
+- [17 — Нерешённые вопросы](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086219)
+- [18 — Состояние реализации](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693377086220)
 
-## Изменения после вопроса 32
+## Сверка
 
-- №33 и №60 → EC-05. Ограничения трейдов и расчёт количества при сделке.
-- №34–43 → EX-02–05, EX-10–13. Выброс запрещён, выбор добычи заменяет случайное выпадение.
-- №44–53 → EX-06, EX-10–12, PR-01, WM-04 и WM-09. Рюкзаки, прямое убийство и повторный XP.
-- №54–59 → EX-02, EX-13, IN-07–08. Шесть защищённых позиций при выходе, учёт смешанных стопок и частичное получение.
-- Голосовые уточнения → CL-04, CL-06–07, WM-07, IN-14 и EC-01–08. Передача подтверждена. Продажа неопознанной находки за валюту открыта (№61). План проверки баланса не утверждает чисел.
+Вопросы 1–60 и голосовые решения включены в действующие разделы. 00–01 и 07 сохранены. Обновлены 02–06 и добавлены 08–18. Материалы context/ исторические. [Инструкции и навигация](https://miro.com/app/board/uXjVEFDxMQw=/?moveToWidget=3458764693001338395).
 
-Оригинал мокапа: references/inventory_original.webp. Через доступный Miro MCP локальная загрузка отсутствует: на доске схема и явное место, не оригинал.
+В Miro добавлены 14 векторных панелей, схема владения, оригинальный мокап, концепт шахты и референсы. Данные баланса — раздел 15, соответствующие таблицы в [balance.html](balance.html). Вопрос №61 остаётся открытым. Результаты аудита — раздел 18.
 
-Аудит: PR-03 содержит floor в CONFIRMED, журнал №15 оставляет округление для проверки. Статус сохранён без самостоятельного решения. REQUIRED требует проверки архитектором. Старые документы не объединены автоматически. Игровой код не изменён.
+## Источники изображений
+
+- [Bee Swarm Simulator](https://allthings.how/bee-swarm-simulator-beginner-guide-hive-honey-and-black-bear-s-first-quests/) · [кадр](https://static.allthings.how/wp-content/uploads/2026/11/bee-swarm-simulator-hive-slots-glow-green.jpg) · Персональный улей и площадка физического доступа рядом с соседними зонами.
+- [Build A Boat For Treasure](https://www.youtube.com/watch?v=3wCbniDF-e4) · [кадр](https://i.ytimg.com/vi/3wCbniDF-e4/hq2.jpg) · Вертикальная лента этапов с аватарами справа. Для «Бездушных» ось означает высоту.
+- [Your Bizarre Adventure](https://www.youtube.com/watch?v=EN_nQ9pXVYQ) · [кадр](https://i.ytimg.com/vi/EN_nQ9pXVYQ/hq2.jpg) · Очередь полос перезарядки в правой части кадра. В «Бездушных» аналогичный блок размещается слева.
+- [Minecraft](https://minecraft.wiki/w/Zombie) · [кадр](https://minecraft.wiki/images/Zombie_Attack_BE.png) · Зомби приближаются к игроку. Референс поведения, не источник значений радиуса.
 
