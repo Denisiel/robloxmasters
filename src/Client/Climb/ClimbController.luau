@@ -440,7 +440,7 @@ local function step(dt: number): ()
 		hand.view:UpdateFree(cameraFrame)
 	end
 	updateSprites(current)
-	Hud.update(current.character, current.root.Position.Y, hands)
+	Hud.update(current.character, current.root.Position.Y)
 end
 
 local function onDash(_: string, state: Enum.UserInputState): Enum.ContextActionResult
@@ -603,16 +603,7 @@ function ClimbController.start(): ()
 	end
 	Hud.start(player)
 	Bindings.bind("Mantle",startMantle)
-	for _, name in {"Heal","UseItem","CycleItem","Reload"} do
-		Bindings.bind(name,function(_,state)
-			if state == Enum.UserInputState.Begin and rig and not UserInputService:GetFocusedTextBox() then
-				if #grippingHands() < 2 or name == "Reload" then
-					action:FireServer(name,workspace.CurrentCamera.CFrame.LookVector)
-				end
-			end
-			return Enum.ContextActionResult.Sink
-		end)
-	end
+
 
 	player.CharacterAdded:Connect(bindCharacter)
 	if player.Character then

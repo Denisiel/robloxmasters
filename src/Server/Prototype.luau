@@ -43,22 +43,11 @@ local function attach(player: Player, char: Model)
 		peak = root.Position.Y,
 		air = false,
 		lastHit = -math.huge,
-		healEnd = 0,
-		reloadEnd = 0,
-		nextUse = 0,
-		index = 1,
-		charges = {},
 		grips = {},
 		tokens = 20,
 		last = os.clock(),
 	}
 	states[player] = s
-	for i, profile in P.profiles do
-		s.charges[i] = profile.capacity
-	end
-	char:SetAttribute("Supplies", P.supplies)
-	char:SetAttribute("Profile", 1)
-	char:SetAttribute("Charges", s.charges[1])
 	local hp = h.Health
 	h.HealthChanged:Connect(function(value)
 		if value < hp then
@@ -66,15 +55,6 @@ local function attach(player: Player, char: Model)
 		end
 		hp = value
 	end)
-end
-
-local function reload(s: any, now: number)
-	local p = P.profiles[s.index]
-	if s.reloadEnd > 0 or s.charges[s.index] >= p.capacity then
-		return
-	end
-	s.reloadEnd = now + p.reload
-	s.char:SetAttribute("ReloadEnd", workspace:GetServerTimeNow() + p.reload)
 end
 
 local function input(player: Player, kind: any, arg: any, point: any)
@@ -136,55 +116,10 @@ local function input(player: Player, kind: any, arg: any, point: any)
 		s.grips[arg] = point
 		return
 	end
-	if kind == "Reload" then
-		reload(s, now)
-		return
-	end
-	if (s.grips.L and s.grips.R) or s.healEnd > 0 then
-		return
-	end
-	local c = s.char
-	if kind == "Heal" then
-		local count = c:GetAttribute("Supplies")
-		if count <= 0 or s.h.Health >= s.h.MaxHealth then
-			return
-		end
-		c:SetAttribute("Supplies", count - 1)
-		s.healEnd = now + P.healTime
-		c:SetAttribute("HealEnd", workspace:GetServerTimeNow() + P.healTime)
-	elseif kind == "CycleItem" and s.reloadEnd == 0 then
-		s.index = s.index % #P.profiles + 1
-		c:SetAttribute("Profile", s.index)
-		c:SetAttribute("Charges", s.charges[s.index])
-	elseif kind == "UseItem" and now >= s.nextUse and s.reloadEnd == 0 then
-		if typeof(arg) ~= "Vector3" or not (math.abs(arg.Magnitude - 1) < 0.001) then
-			return
-		end
-		local p = P.profiles[s.index]
-		if s.charges[s.index] <= 0 then
-			return
-		end
-		s.nextUse = now + 1 / p.rate
-		s.charges[s.index] -= 1
-		c:SetAttribute("Charges", s.charges[s.index])
-		local eye = s.root.Position + Vector3.yAxis * Config.Camera.eyeHeight
-		local hit = workspace:Raycast(eye, arg * P.range, s.filter)
-		if hit and hit.Instance:HasTag("PracticeCrystal") then
-			local part = hit.Instance :: BasePart
-			local energy = (part:GetAttribute("Energy") or 0) + p.power
-			part:SetAttribute("Energy", energy % 100)
-			part.Color = Color3.fromHSV((energy % 100) / 300 + 0.45, 0.8, 1)
-			c:SetAttribute("Score", (c:GetAttribute("Score") or 0) + p.power)
-		end
-		if s.charges[s.index] == 0 then
-			reload(s, now)
-		end
-	end
 end
 
 local function tickState(s: any, now: number, dt: number)
 	local h = s.h
-	local c = s.char
 	local y = s.root.Position.Y
 	for id, point in s.grips do
 		if (s.root.Position - point).Magnitude > Config.HandDefs.Default.GripReach + Config.Climb.reachTolerance then
@@ -210,15 +145,6 @@ local function tickState(s: any, now: number, dt: number)
 	end
 	if h.Health <= 0 then
 		return
-	end
-	if s.healEnd > 0 and now >= s.healEnd then
-		s.healEnd = 0
-		h.Health = math.min(h.MaxHealth, h.Health + P.heal)
-	end
-	if s.reloadEnd > 0 and now >= s.reloadEnd then
-		s.reloadEnd = 0
-		s.charges[s.index] = P.profiles[s.index].capacity
-		c:SetAttribute("Charges", s.charges[s.index])
 	end
 	if now - s.lastHit > P.regenDelay and h.Health < h.MaxHealth then
 		h.Health = math.min(h.MaxHealth, h.Health + P.regenRate * math.min(dt, now - s.lastHit - P.regenDelay))

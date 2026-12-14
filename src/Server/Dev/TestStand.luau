@@ -157,14 +157,7 @@ function TestStand.build(): ()
 	buildGroundWires(folder)
 	buildWall(folder)
 	buildGripCourse(folder)
-	for _, x in { -8, 8 } do
-		local crystal = newPart("Crystal", Vector3.new(2, 2, 2), Vector3.new(x, 5, -17), folder)
-		crystal.Shape = Enum.PartType.Ball
-		crystal.Material = Enum.Material.Neon
-		crystal.Color = Color3.fromRGB(83, 233, 255)
-		crystal.CanCollide = false
-		CollectionService:AddTag(crystal, "PracticeCrystal")
-	end
+
 	for _, height in Config.DevStand.platformHeights do
 		if height > 0 then
 			buildPlatform(height, folder)
