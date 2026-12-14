@@ -13,5 +13,6 @@
 - [surfaces.md](surfaces.md)
 - [TZ_FULL.md](TZ_FULL.md)
 
-- [GDD 00–18 и Miro](gdd/SYNC.md)
+- [Начало разработки прототипа V0.1](gdd/19_PROTOTYPE.md)
+- [GDD 00–19 и Miro](gdd/SYNC.md)
 - [Экономика, опознание и обмен](gdd/07_ECONOMY_AND_TRADE.md)
