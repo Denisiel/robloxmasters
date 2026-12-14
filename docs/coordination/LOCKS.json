@@ -13,25 +13,5 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
-  },
-  {
-    "id": "6df7c94a-40ca-426e-98db-9c4fffcf8b9a",
-    "owner": "Denisiel",
-    "task": "HUD-P1",
-    "branch": "feature/p1-Denisiel",
-    "paths": [
-      "src/Client/PrototypeHud.luau",
-      "src/Client/Climb/ClimbController.luau",
-      "docs/HANDOFF.md",
-      "docs/CHANGELOG.md",
-      "docs/P1.md"
-    ],
-    "systems": [
-      "prototype-hud",
-      "movement"
-    ],
-    "reason": "GDD13: remove diagnostic card and verify P1 inputs",
-    "created": "2026-12-14T13:54:04.517256+00:00",
-    "updated": "2026-12-14T13:54:04.517256+00:00"
   }
 ]
