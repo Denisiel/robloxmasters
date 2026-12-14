@@ -5,6 +5,11 @@ local Config = {}
 
 Config.Movement = { walkSpeed = 22, sprintSpeed = 32 }
 Config.Controls = {
+ Inventory = { "Tab" },
+ Quick1 = { "One" },
+ Quick2 = { "Two" },
+ Quick3 = { "Three" },
+ Quick4 = { "Four" },
  Sprint = { "LeftShift", "RightShift" },
  Dash = { "LeftAlt", "RightAlt" },
  Mantle = { "Space" },
