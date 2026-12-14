@@ -109,7 +109,17 @@ function R.award(s: any, drop: any, grips: any, catalog: any): number
 			local n = math.min(limit, left)
 			table.insert(
 				s.items,
-				{ k = drop.k, id = s.serial, n = n, safe = 0, x = 0, y = 0, p = side, origin = drop.origin, variant = drop.variant }
+				{
+					k = drop.k,
+					id = s.serial,
+					n = n,
+					safe = 0,
+					x = 0,
+					y = 0,
+					p = side,
+					origin = drop.origin,
+					variant = drop.variant,
+				}
 			)
 			left -= n
 			if left == 0 then
@@ -118,5 +128,108 @@ function R.award(s: any, drop: any, grips: any, catalog: any): number
 		end
 	end
 	return drop.n - left
+end
+R.price =
+	{ lamp = 22, rope = 5, ore = 4, gear = 8, food = 6, key = 10, relic = 45, sun = 135, moon = 70 } :: { [string]: number }
+function R.cost(it: any): number
+	return math.round(100 * 1.25 ^ ((it.origin or 1) - 1))
+end
+function R.identify(s: any, it: any): boolean
+	if not it or it.p ~= "store" or it.k ~= "relic" or s.run or s.coins < R.cost(it) then
+		return false
+	end
+	s.coins -= R.cost(it)
+	it.k = if math.random() < 0.5 then "sun" else "moon"
+	return true
+end
+function R.sale(s: any, ids: any): number
+	if s.run or type(ids) ~= "table" or #ids > 40 then
+		return 0
+	end
+	local total = 0
+	local selected = {}
+	for _, id in ipairs(ids) do
+		if type(id) ~= "number" or id ~= id or selected[id] then
+			return 0
+		end
+		local found = false
+		for _, it in s.items do
+			if it.id == id and it.p == "store" then
+				selected[id] = true
+				total += R.price[it.k] * it.n
+				found = true
+				break
+			end
+		end
+		if not found then
+			return 0
+		end
+	end
+	for i = #s.items, 1, -1 do
+		if selected[s.items[i].id] then
+			table.remove(s.items, i)
+		end
+	end
+	s.coins += total
+	return total
+end
+-- Проверяем обе стороны до смены владельцев.
+function R.trade(a: any, b: any, one: any, two: any): boolean
+	if a == b or a.run or b.run then
+		return false
+	end
+	local function plan(s: any, offer: any)
+		if offer.coins < 0 or offer.coins % 1 ~= 0 or offer.coins > s.coins then
+			return nil
+		end
+		local take = {}
+		local used = 0
+		for _, it in s.items do
+			if it.p == "store" then
+				used += 1
+			end
+		end
+		for id, n in offer.items do
+			local match = nil
+			for _, it in s.items do
+				if it.id == id and it.p == "store" then
+					match = it
+					break
+				end
+			end
+			if not match or match.bound or n % 1 ~= 0 or n < 1 or n > match.n then
+				return nil
+			end
+			if n == match.n then
+				used -= 1
+			end
+			table.insert(take, { source = match, n = n })
+		end
+		return { take = take, used = used }
+	end
+	local x = plan(a, one)
+	local y = plan(b, two)
+	if not x or not y or x.used + #y.take > a.capacity or y.used + #x.take > b.capacity then
+		return false
+	end
+	local function give(from: any, to: any, list: any)
+		for _, line in list do
+			local it = line.source
+			local copy = table.clone(it)
+			it.n -= line.n
+			if it.n == 0 then
+				table.remove(from.items, table.find(from.items, it) :: number)
+			end
+			to.serial += 1
+			copy.id = to.serial
+			copy.n = line.n
+			table.insert(to.items, copy)
+		end
+	end
+	give(a, b, x.take)
+	give(b, a, y.take)
+	a.coins += two.coins - one.coins
+	b.coins += one.coins - two.coins
+	return true
 end
 return R
