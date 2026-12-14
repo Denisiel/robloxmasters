@@ -18,6 +18,15 @@ local function reset(a: any)
 	a.offer = nil
 	a.ready = nil
 end
+function B.unpair(p: Player)
+	local a = all[p]
+	local q = a.partner
+	if q and all[q] and all[q].partner == p then
+		all[q].partner = nil
+		update(q, "Напарник вышел из группы")
+	end
+	a.partner = nil
+end
 function B.close(p: Player)
 	local a = all[p]
 	if not a then
@@ -27,7 +36,7 @@ function B.close(p: Player)
 	reset(a)
 	if other and all[other] and all[other].peer == p then
 		reset(all[other])
-		update(other, "Обмен закрыт")
+		update(other, "Окно закрыто")
 	end
 end
 local function available(p: Player)
@@ -43,10 +52,11 @@ function B.view(p: Player, a: any)
 		return nil
 	end
 	local info: any = { kind = a.shop }
-	if a.shop == "list" then
+	if a.shop == "list" or a.shop == "party" then
+		info.partner = if a.partner then a.partner.Name else nil
 		info.people = {}
 		for q, b in all do
-			if q ~= p and available(q) and not b.shop then
+			if q ~= p and available(q) and not b.shop and (a.shop == "list" or not b.partner) then
 				table.insert(info.people, { name = q.Name, id = q.UserId })
 			end
 		end
@@ -74,8 +84,8 @@ function B.view(p: Player, a: any)
 	return info
 end
 function B.handle(p: Player, a: any, op: string, id: any)
-	if op == "social" and not a.shop and available(p) then
-		a.shop = "list"
+	if (op == "social" or op == "party") and not a.shop and available(p) then
+		a.shop = if op == "social" then "list" else "party"
 		update(p)
 		return true
 	end
@@ -99,12 +109,16 @@ function B.handle(p: Player, a: any, op: string, id: any)
 		msg = if R.identify(a.s, it)
 			then M.catalog[it.k].name
 			else "Недостаточно монет или предмет недоступен"
-	elseif k == "list" and op == "invite" and type(id) == "number" then
+	elseif k == "party" and op == "unpair" and a.partner then
+		B.unpair(p)
+		reset(a)
+	elseif (k == "list" or (k == "party" and not a.partner)) and op == "invite" and type(id) == "number" then
 		for target, t in all do
 			if
 				target.UserId == id
 				and target ~= p
 				and available(target)
+				and (k == "list" or not t.partner)
 				and not t.shop
 				and os.clock() >= (a.nextInvite or 0)
 			then
@@ -112,10 +126,12 @@ function B.handle(p: Player, a: any, op: string, id: any)
 				a.peer = target
 				t.peer = p
 				a.shop = "sent"
-				t.shop = "invite"
+				t.shop = if k == "party" then "join" else "invite"
+				local ticket = {}
+				a.ticket = ticket
 				update(target)
 				task.delay(20, function()
-					if all[p] == a and a.shop == "sent" and a.peer == target then
+					if all[p] == a and a.ticket == ticket and a.shop == "sent" and a.peer == target then
 						B.close(p)
 						update(p)
 					end
@@ -124,7 +140,13 @@ function B.handle(p: Player, a: any, op: string, id: any)
 			end
 		end
 	elseif b and b.peer == p and available(q) then
-		if k == "invite" and op == "accept" then
+		if k == "join" and op == "accept" and not a.partner and not b.partner then
+			a.partner = q
+			b.partner = p
+			reset(a)
+			reset(b)
+			msg = "Группа собрана"
+		elseif k == "invite" and op == "accept" then
 			for _, side in { a, b } do
 				side.shop = "trade"
 				side.offer = { coins = 0, items = {} }

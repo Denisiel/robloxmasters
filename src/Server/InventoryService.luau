@@ -6,6 +6,7 @@ local Expedition = require(script.Parent.Expedition)
 local Market = require(script.Parent.Market)
 local Encounters = require(script.Parent.Encounters)
 local Service = {}
+local profiles: any = {}
 local sessions: { [Player]: any } = {}
 local event: RemoteEvent
 local function live(p: Player): BasePart?
@@ -25,6 +26,7 @@ local function send(p: Player, a: any, msg: string?, effect: string?)
 	event:FireClient(p, {
 		items = items,
 		shop = Market.view(p, a),
+		partner = if a.partner then a.partner.UserId else nil,
 		gain = a.gain,
 		run = s.run,
 		bind = s.bind,
@@ -32,6 +34,7 @@ local function send(p: Player, a: any, msg: string?, effect: string?)
 		storage = a.storage,
 		base = a.chest.Position,
 		report = a.report,
+		rare = Expedition.rare,
 		destination = a.destination,
 		zone = if s.run then a.stats.zone else 0,
 		loot = a.queue and a.queue[1],
@@ -54,6 +57,15 @@ local function pickup(it: any, pos: Vector3, folder: Instance?)
 	local part = box(M.catalog[it.k].name, Vector3.new(1.25, 1, 1), pos, Color3.fromRGB(193, 140, 77))
 	part.CanCollide = false
 	part.CanQuery = false
+	if it.rare then
+		part.Material = Enum.Material.Neon
+		part.Color = Color3.fromRGB(178, 135, 255)
+		part.CFrame *= CFrame.Angles(0.65, 0.55, 0.3)
+		local glow = Instance.new("PointLight", part)
+		glow.Color = part.Color
+		glow.Range = 9
+		glow.Brightness = 1.6
+	end
 	if folder then
 		part.Parent = folder
 	end
@@ -68,15 +80,29 @@ local function pickup(it: any, pos: Vector3, folder: Instance?)
 	prompt.Triggered:Connect(function(p)
 		local a = sessions[p]
 		local root = live(p)
-		if used or not a or not root or not a.s.run or (part.Position - root.Position).Magnitude > 7 then
+		if
+			used
+			or not part.Parent
+			or not a
+			or not root
+			or not a.s.run
+			or (it.zone and it.zone ~= a.stats.zone)
+			or (part.Position - root.Position).Magnitude > 7
+		then
 			return
 		end
 		local s = a.s
+		if it.rare then
+			it.origin = it.zone
+		end
 		it.n -= R.award(s, it, a.grip, M.catalog)
 		s.rev += 1
 		if it.n == 0 then
 			used = true
 			part:Destroy()
+			if it.rare then
+				Expedition.claimRare(it.zone)
+			end
 			send(p, a)
 		else
 			prompt.ObjectText = part.Name .. " ×" .. it.n
@@ -86,13 +112,14 @@ local function pickup(it: any, pos: Vector3, folder: Instance?)
 	if not folder then
 		game:GetService("Debris"):AddItem(part, 180)
 	end
+	return part
 end
 function Service.grip(p: Player, side: string, held: boolean, gate: Part?): boolean
 	local a = sessions[p]
 	if not a then
 		return false
 	end
-	if held and M.at(a.s, side) then
+	if held and (a.shop or a.report or M.at(a.s, side)) then
 		return false
 	end
 	a.portal[side] = if held then gate else nil
@@ -113,6 +140,7 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 	a.tokens -= 1
 	local root = live(p)
 	local s = a.s
+	R.refresh(s, os.time())
 	local near = root and not s.run and (root.Position - a.chest.Position).Magnitude <= M.distance
 	if not near then
 		a.storage = false
@@ -218,7 +246,7 @@ local function join(p: Player)
 		band.Parent = chest
 	end
 	local a: any = {
-		s = M.new(),
+		s = profiles[p.UserId] or M.new(),
 		portal = {},
 		queue = {},
 		chest = chest,
@@ -230,6 +258,7 @@ local function join(p: Player)
 		baseTime = 0,
 	}
 	sessions[p] = a
+	profiles[p.UserId] = a.s
 	local function spawnChar(c: Model)
 		local h = c:WaitForChild("Humanoid") :: Humanoid
 		local root = c:WaitForChild("HumanoidRootPart") :: BasePart
@@ -244,7 +273,8 @@ local function join(p: Player)
 				return
 			end
 			if a.s.run then
-				Expedition.finish(p, a, false)
+				Expedition.finish(p, a, false, false, a.direct)
+				a.direct = nil
 				return
 			end
 			M.returnHome(a.s)
@@ -278,6 +308,7 @@ function Service.start(remote: RemoteEvent)
 			if sessions[p].s.run then
 				Expedition.finish(p, sessions[p], false, true)
 			end
+			Market.unpair(p)
 			Market.close(p)
 			sessions[p].chest:Destroy()
 			sessions[p] = nil

@@ -104,6 +104,9 @@ local function travel(a: any, root: BasePart, pos: Vector3)
 	a.destination = pos
 end
 function E.begin(a: any, root: BasePart)
+	a.lastPos = nil
+	a.direct = nil
+	a.alert = nil
 	a.stats = { height = 0, zone = 1, mobs = 0, players = 0, xp = 0, coins = 0 }
 	a.queue = {}
 	a.report = nil
@@ -217,6 +220,19 @@ function E.activate(p: Player, a: any, r: BasePart)
 	end
 	E.finish(p, a, true)
 end
+local function broadcastRare()
+	for p, a in sessions do
+		if a.s.run then
+			notify(p, a, nil, "rare")
+		end
+	end
+end
+function E.claimRare(index: number)
+	if E.rare == index then
+		E.rare = nil
+		broadcastRare()
+	end
+end
 function E.start(all: any, send: any, getRoot: any, spawnLoot: any)
 	sessions = all
 	notify = send
@@ -226,7 +242,7 @@ function E.start(all: any, send: any, getRoot: any, spawnLoot: any)
 		for _, j in { 0, 3, 6, 9 } do
 			local pt = z.base + V(2, j * 6, if j == 0 then 3 else -9 * j)
 			spawnLoot(
-				{ k = if j % 2 == 0 then "ore" else "rope", n = if j == 0 then 8 else 2 },
+				{ zone = i, k = if j % 2 == 0 then "ore" else "rope", n = if j == 0 then 8 else 2 },
 				pt + V(0, 1, 0),
 				z.folder
 			)
@@ -236,6 +252,7 @@ function E.start(all: any, send: any, getRoot: any, spawnLoot: any)
 		setup(i)
 	end
 	local last = 0
+	local nextRare = os.clock() + math.random(20, 40)
 	Run.Heartbeat:Connect(function()
 		local now = os.clock()
 		local empty = { true, true }
@@ -262,8 +279,18 @@ function E.start(all: any, send: any, getRoot: any, spawnLoot: any)
 		end
 		if now - last >= 5 then
 			last = now
+			if not E.rare and now >= nextRare then
+				local i = math.random(1, #R.names)
+				local z = E.zones[i]
+				local j = math.random(4, 7)
+				E.rare = i
+				spawnLoot({ k = "relic", zone = i, rare = true, n = 1 }, z.base + V(-2, j * 6 + 1, -9 * j), z.folder)
+				broadcastRare()
+				nextRare = now + math.random(90, 160)
+			end
 			for i, z in E.zones do
 				if empty[i] and not z.closing and now - z.created >= 180 then
+					E.claimRare(i)
 					z.folder:Destroy()
 					setup(i)
 				end

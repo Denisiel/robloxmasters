@@ -11,10 +11,18 @@ local all: any
 local live: any
 local send: any
 local specs = {
-	{ hp = 50, damage = 10, xp = 10, coins = 10, chance = 0.2, items = { "ore", "rope" }, names = {
-		"Искра",
-		"Иней",
-	} },
+	{
+		hp = 50,
+		damage = 10,
+		xp = 10,
+		coins = 10,
+		chance = 0.2,
+		items = { "ore", "rope" },
+		names = {
+			"Искра",
+			"Иней",
+		},
+	},
 	{
 		hp = 120,
 		damage = 20,
@@ -144,6 +152,51 @@ function A.cast(p: Player, a: any, r: BasePart, aim: any)
 			choice = b
 		end
 	end
+	local rival = nil
+	for q, t in all do
+		if p == q or q == a.partner or not t.s.run or t.stats.zone ~= a.stats.zone then
+			continue
+		end
+		local other = live(q)
+		if not other then
+			continue
+		end
+		local d = other.Position + V(0, 1, 0) - origin
+		local dot = d.Unit:Dot(aim)
+		if
+			d.Magnitude <= 150
+			and dot > score
+			and dot > math.cos(math.atan(1.25 / math.max(1, d.Magnitude)) + 0.025)
+		then
+			local filter = RaycastParams.new()
+			filter.FilterDescendantsInstances = { p.Character :: Model }
+			local hit = workspace:Raycast(origin, d, filter)
+			if not hit or hit.Instance:IsDescendantOf(q.Character) then
+				rival = q
+				score = dot
+			end
+		end
+	end
+	if rival then
+		local victim = all[rival]
+		local h = rival.Character:FindFirstChildOfClass("Humanoid")
+		if h and h.Health > 0 then
+			if h.Health <= 25 then
+				victim.cause = p.Name
+				victim.direct = p
+				a.stats.players += 1
+				a.s.rivals = a.s.rivals or {}
+				if os.clock() >= (a.s.rivals[rival.UserId] or 0) then
+					a.s.rivals[rival.UserId] = os.clock() + 1800
+					a.s.xp += 50
+					a.stats.xp += 50
+					send(p, a, "+50 опыта")
+				end
+			end
+			h.Health = math.max(0, h.Health - 25)
+		end
+		return
+	end
 	if not choice then
 		return
 	end
@@ -230,10 +283,32 @@ function A.start(sessions: any, notify: any, getRoot: any)
 				for i, offset in { V(-6, 24, -28), V(6, 42, -55), V(0, 66, -110) } do
 					table.insert(
 						z.spirits,
-						{ kind = i, spec = specs[i], home = z.base + offset, after = if i == 3
-							then now + math.random(14, 22)
-							else now }
+						{
+							kind = i,
+							spec = specs[i],
+							home = z.base + offset,
+							after = if i == 3 then now + math.random(14, 22) else now,
+						}
 					)
+				end
+			end
+			local boss = z.spirits[3]
+			if not boss.model and now < boss.after then
+				for p, a in all do
+					if a.s.run and a.stats.zone == z.index and a.alert ~= boss.after then
+						a.alert = boss.after
+						send(
+							p,
+							a,
+							R.names[z.index]
+								.. "  ·  "
+								.. math.floor(boss.home.X)
+								.. ", 66, −110  ·  "
+								.. math.ceil(boss.after - now)
+								.. " с",
+							"boss"
+						)
+					end
 				end
 			end
 			for _, b in z.spirits do

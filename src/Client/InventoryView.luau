@@ -28,6 +28,7 @@ local hub: Frame
 local hubScale: UIScale
 local journey = require(script.Parent.RunView)
 local page = 0
+local inboxTab = false
 local waitForTeleport = 0
 local function cursorFree(): boolean
 	return UIS:IsKeyDown(Enum.KeyCode.LeftControl) or UIS:IsKeyDown(Enum.KeyCode.RightControl)
@@ -287,21 +288,43 @@ local function rebuild()
 				inbox += 1
 			end
 		end
-		local pages = math.max(1, math.ceil(count / 9))
+		if inbox == 0 then
+			inboxTab = false
+		end
+		local pages = math.max(1, math.ceil((if inboxTab then inbox else count) / 9))
 		page = math.clamp(page, 0, pages - 1)
-		txt(stage, 202, 148, 220, "ХРАНИЛИЩЕ  " .. (page + 1) .. "/" .. pages, 18, cream)
+		txt(
+			stage,
+			202,
+			148,
+			220,
+			(if inboxTab then "ОЧЕРЕДЬ  " else "ХРАНИЛИЩЕ  ") .. (page + 1) .. "/" .. pages,
+			18,
+			cream
+		)
 		txt(
 			stage,
 			202,
 			181,
 			320,
 			if inbox > 0
-				then "В очереди на 24 ч · " .. inbox
+				then (if inboxTab
+					then "Перенос при освобождении места"
+					else "Занято " .. count .. " / 40")
 				else "Перетащи вещи в рюкзак и обратно",
 			13,
 			gold
 		)
-		zone("store", 202, 337, 344, 456)
+		zone(if inboxTab then "inbox" else "store", 202, 337, 344, 456)
+		if inbox > 0 then
+			button(
+				"queue",
+				202,
+				536,
+				205,
+				if inboxTab then "К хранилищу" else "Очередь  ·  " .. inbox
+			)
+		end
 		if page > 0 then
 			button("prev", 63, 148, 38, "‹")
 		end
@@ -314,7 +337,7 @@ local function rebuild()
 		local d = M.catalog[it.k]
 		if it.p == "bag" then
 			chip(it, cx + it.x, cy + it.y, d.w - 2, d.h - 2)
-		elseif it.p == "store" and s.storage then
+		elseif s.storage and it.p == (if inboxTab then "inbox" else "store") then
 			if index < 0 or index >= 9 then
 				index += 1
 				continue
@@ -322,7 +345,7 @@ local function rebuild()
 			local x = 100 + index % 3 * 102
 			local y = 252 + math.floor(index / 3) * 103
 			chip(it, x, y, 88, 88)
-			zone("store", x, y, 88, 88, it)
+			zone(it.p, x, y, 88, 88, it)
 			index += 1
 		end
 	end
@@ -413,6 +436,12 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 	end
 	if t.k == "exit" then
 		toggle(false)
+	elseif t.k == "queue" then
+		inboxTab = not inboxTab
+		page = 0
+		rebuild()
+	elseif t.k == "inbox" then
+		return true
 	elseif t.k == "prev" or t.k == "next" then
 		page += if t.k == "next" then 1 else -1
 		rebuild()
@@ -450,7 +479,9 @@ local function preview()
 		if hovered.safe > 0 then
 			msg ..= "   ·   Защищено " .. hovered.safe
 		end
-		if hovered.p ~= "store" then
+		if hovered.p == "inbox" then
+			msg ..= "   ·   " .. math.max(0, math.ceil((hovered.expires - workspace:GetServerTimeNow()) / 60)) .. " мин    Del — удалить"
+		elseif hovered.p ~= "store" then
 			msg ..= if s.run
 				then "    G — выбросить   Del — удалить"
 				else "    Del — удалить"
@@ -546,6 +577,7 @@ function V.start(h: any, travel: (Vector3) -> ())
 		dragging = nil
 		if effect == "storage" and s.storage then
 			page = 0
+			inboxTab = false
 			waitForTeleport = os.clock() + 1
 			toggle(true)
 			return
@@ -612,7 +644,9 @@ function V.start(h: any, travel: (Vector3) -> ())
 			send("gate")
 		end
 		if not processed and hub.Visible then
-			if input.KeyCode == Enum.KeyCode.T then
+			if input.KeyCode == Enum.KeyCode.P then
+				send("party")
+			elseif input.KeyCode == Enum.KeyCode.T then
 				send("social")
 			elseif input.KeyCode == Enum.KeyCode.H then
 				requestHub("storage")

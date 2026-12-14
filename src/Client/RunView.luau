@@ -7,8 +7,13 @@ local gold = Color3.fromRGB(224, 175, 103)
 local cream = Color3.fromRGB(255, 235, 202)
 local modal: Frame
 local banner: TextLabel
+local notice: TextLabel
+local rare: TextLabel
 local send: any
 local serial = 0
+local buddy: number? = nil
+local marker: BillboardGui
+local title: TextLabel
 local function row(parent: Instance, y: number, str: string, n: number, action: any?): any
 	local b: any = if action then Instance.new("TextButton") else Instance.new("TextLabel")
 	b.Position = UDim2.fromOffset(20, y)
@@ -34,12 +39,49 @@ function V.init(callback: any)
 	gui.ResetOnSpawn = false
 	gui.DisplayOrder = 100
 	gui.Parent = player.PlayerGui
+	marker = Instance.new("BillboardGui")
+	marker.Size = UDim2.fromOffset(180, 28)
+	marker.StudsOffset = Vector3.new(0, 3.8, 0)
+	marker.AlwaysOnTop = true
+	marker.Enabled = false
+	marker.Parent = player.PlayerGui
+	title = Instance.new("TextLabel")
+	title.TextColor3 = cream
+	title.Size = UDim2.fromScale(1, 1)
+	title.Font = Enum.Font.GothamMedium
+	title.TextSize = 14
+	title.BackgroundColor3 = Color3.fromRGB(28, 21, 19)
+	title.BackgroundTransparency = 0.24
+	title.Parent = marker
+	Instance.new("UICorner", title)
+	task.spawn(function()
+		while task.wait(0.25) do
+			local q = if buddy then game.Players:GetPlayerByUserId(buddy) else nil
+			local c = q and q.Character
+			local h = c and c:FindFirstChildOfClass("Humanoid")
+			marker.Enabled = h ~= nil and h.Health > 0
+			if h and q then
+				marker.Adornee = c
+				title.Text = q.Name .. "   " .. math.ceil(h.Health) .. " HP"
+			end
+		end
+	end)
 	modal = Instance.new("Frame")
 	modal.AnchorPoint = Vector2.new(0.5, 0.5)
 	modal.Position = UDim2.fromScale(0.5, 0.5)
 	modal.BackgroundColor3 = Color3.fromRGB(28, 21, 19)
 	modal.Visible = false
 	modal.Parent = gui
+	rare = row(gui, 146, "", 14)
+	rare.Size = UDim2.fromOffset(302, 34)
+	rare.BackgroundTransparency = 0.22
+	rare.Visible = false
+	Instance.new("UICorner", rare)
+	notice = row(gui, 106, "", 14)
+	notice.Size = UDim2.fromOffset(302, 34)
+	notice.BackgroundTransparency = 0.22
+	notice.Visible = false
+	Instance.new("UICorner", notice)
 	banner = row(gui, 68, "", 18)
 	banner.Visible = false
 	banner.BackgroundTransparency = 0.18
@@ -67,12 +109,25 @@ local function shop(s: any, msg: string?)
 		sell = "СКУПЩИК",
 		identify = "ЗНАТОК",
 		list = "ОБМЕН",
+		party = "ГРУППА",
+		join = "ПРИГЛАШЕНИЕ В ГРУППУ",
 		invite = "ЗАЯВКА НА ОБМЕН",
 		sent = "ОЖИДАНИЕ",
 		trade = "ОБМЕН",
 	}
 	row(modal, 12, (titles :: any)[k], 21)
-	row(modal, 49, msg or ((data.name or "Хранилище") .. "   ◆   " .. s.coins .. " мон."), 14)
+	row(
+		modal,
+		49,
+		msg
+			or (
+				(data.name or (if k == "party" or k == "list" then "Игроки хаба" else "Хранилище"))
+				.. "   ◆   "
+				.. s.coins
+				.. " мон."
+			),
+		14
+	)
 	local list = Instance.new("ScrollingFrame")
 	list.BackgroundTransparency = 1
 	list.BorderSizePixel = 0
@@ -91,7 +146,11 @@ local function shop(s: any, msg: string?)
 	local ids = {}
 	local total = 0
 	local confirm: any
-	if k == "list" then
+	if k == "party" and data.partner then
+		line(data.partner .. "  ·  Выйти из группы", function()
+			send("unpair")
+		end)
+	elseif k == "list" or k == "party" then
 		for _, p in data.people do
 			line(p.name, function()
 				send("invite", p.id)
@@ -160,7 +219,7 @@ local function shop(s: any, msg: string?)
 				send("sell", ids)
 			end
 		end)
-	elseif k == "trade" or k == "invite" then
+	elseif k == "trade" or k == "invite" or k == "join" then
 		row(modal, 324, if data.accepted then "ПОДТВЕРЖДЕНО" else "ПРИНЯТЬ", 16, function()
 			send("accept")
 		end)
@@ -175,6 +234,36 @@ function V.bag(open: boolean)
 	end
 end
 function V.update(s: any, effect: string?, msg: string?)
+	buddy = s.partner
+	rare.Visible = s.run and s.rare ~= nil
+	if rare.Visible then
+		rare.Text = "Реликвия  ·  " .. R.names[s.rare]
+	end
+	if effect == "rare" then
+		return
+	end
+	if effect == "boss" and msg then
+		local label, seconds = string.match(msg, "^(.*)  ·  (%d+) с$")
+		local token = {}
+		V.alert = token
+		task.spawn(function()
+			for i = tonumber(seconds) or 0, 1, -1 do
+				if token ~= V.alert then
+					return
+				end
+				notice.Visible = true
+				notice.Text = (label or "") .. "   ·   " .. i .. " с"
+				task.wait(1)
+			end
+			if V.alert == token then
+				notice.Visible = false
+			end
+		end)
+		return
+	elseif not s.run or effect == "transition" then
+		V.alert = nil
+		notice.Visible = false
+	end
 	if effect == "start" or effect == "transition" then
 		V.toast(R.names[s.zone], 2.5)
 	elseif effect == "death" then
