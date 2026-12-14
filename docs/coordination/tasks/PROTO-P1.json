@@ -1,9 +1,9 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "PROTO-P1",
-  "title": "P1 QA03-06/13. Separate draft feature/p1contracts-Denisiel for config and remotes. Studio copy only.",
+  "title": "P1 Studio prototype. 117 Lune checks passed. Partial QA03-06 and QA13. See docs/P1.md.",
   "branch": "feature/p1-Denisiel",
   "systems": [
     "movement",
@@ -29,10 +29,10 @@
     "docs/P1.md",
     "world/P1"
   ],
-  "updated": "2026-12-14T13:39:25.776608+00:00",
-  "commit": "",
-  "progress": "P1 QA03-06/13. Separate draft feature/p1contracts-Denisiel for config and remotes. Studio copy only.",
+  "updated": "2026-12-14T13:47:35.446379+00:00",
+  "commit": "12b0a068560d633e001957bad9437bcdac86f27c",
+  "progress": "P1 Studio prototype. 117 Lune checks passed. Partial QA03-06 and QA13. See docs/P1.md.",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel reviews shared PR 3 and gameplay PR 4. Manual QA pending."
 }

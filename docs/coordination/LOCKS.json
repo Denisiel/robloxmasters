@@ -13,38 +13,5 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
-  },
-  {
-    "id": "aaa6f25a-18ac-4d6d-84f1-ed33529683f7",
-    "owner": "Denisiel",
-    "task": "PROTO-P1",
-    "branch": "feature/p1-Denisiel",
-    "paths": [
-      "src/Shared/Config.luau",
-      "src/Shared/Remotes.luau",
-      "src/Client/Climb/ClimbController.luau",
-      "src/Client/PrototypeHud.luau",
-      "src/Server/Main.server.luau",
-      "src/Server/Prototype.luau",
-      "src/Server/Dev/TestStand.luau",
-      "tests/climb/config.luau",
-      "docs/HANDOFF.md",
-      "docs/CHANGELOG.md",
-      "docs/P1.md",
-      "world/P1"
-    ],
-    "systems": [
-      "movement",
-      "climb-stamina",
-      "health",
-      "prototype-hud",
-      "dev-stand",
-      "prototype-input",
-      "shared-config",
-      "remotes"
-    ],
-    "reason": "P1 QA03-06/13. Separate draft feature/p1contracts-Denisiel for config and remotes. Studio copy only.",
-    "created": "2026-12-14T13:39:25.776608+00:00",
-    "updated": "2026-12-14T13:39:25.776608+00:00"
   }
 ]
