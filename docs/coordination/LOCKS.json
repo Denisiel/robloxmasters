@@ -13,5 +13,29 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
+  },
+  {
+    "id": "685ce518-719b-43a0-907a-3a0431037912",
+    "owner": "Denisiel",
+    "task": "CLIMB-P0",
+    "branch": "feature/climb-Denisiel",
+    "paths": [
+      "src/Shared/Climb/HandStamina.luau",
+      "src/Client/Climb/ClimbController.luau",
+      "src/Server/Dev/TestStand.luau",
+      "tests/climb/handstamina.luau",
+      "tests/scenarios/p0.luau",
+      "docs/CHANGELOG.md",
+      "docs/HANDOFF.md",
+      "docs/P0.md",
+      "world/P0"
+    ],
+    "systems": [
+      "climb-stamina",
+      "dev-stand"
+    ],
+    "reason": "GDD-19 P0 QA-01/02: shared stamina and Studio grip fixtures, no API or config changes",
+    "created": "2026-12-14T13:28:51.515904+00:00",
+    "updated": "2026-12-14T13:28:51.515904+00:00"
   }
 ]
