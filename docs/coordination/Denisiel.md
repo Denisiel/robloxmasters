@@ -2,23 +2,21 @@
   "owner": "Denisiel",
   "ai": "Codex",
   "status": "in_progress",
-  "task": "HUD-P1",
-  "title": "GDD13: remove diagnostic card and verify P1 inputs",
+  "task": "HUD-P1-STAND",
+  "title": "Remove test consumables, charges, practice objects per owner request",
   "branch": "feature/p1-Denisiel",
   "systems": [
-    "prototype-hud",
-    "movement"
+    "prototype-stand",
+    "shared-config"
   ],
   "paths": [
-    "src/Client/PrototypeHud.luau",
-    "src/Client/Climb/ClimbController.luau",
-    "docs/HANDOFF.md",
-    "docs/CHANGELOG.md",
-    "docs/P1.md"
+    "src/Server/Dev/TestStand.luau",
+    "src/Server/Prototype.luau",
+    "src/Shared/Config.luau"
   ],
-  "updated": "2026-12-14T13:54:04.517256+00:00",
+  "updated": "2026-12-14T13:55:04.709077+00:00",
   "commit": "",
-  "progress": "GDD13: remove diagnostic card and verify P1 inputs",
+  "progress": "Remove test consumables, charges, practice objects per owner request",
   "blockers": [],
   "contracts": [],
   "next_action": ""

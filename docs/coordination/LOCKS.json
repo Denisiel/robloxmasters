@@ -33,5 +33,23 @@
     "reason": "GDD13: remove diagnostic card and verify P1 inputs",
     "created": "2026-12-14T13:54:04.517256+00:00",
     "updated": "2026-12-14T13:54:04.517256+00:00"
+  },
+  {
+    "id": "b332f58f-f75b-43ed-94f9-f95ea8d73e70",
+    "owner": "Denisiel",
+    "task": "HUD-P1-STAND",
+    "branch": "feature/p1-Denisiel",
+    "paths": [
+      "src/Server/Dev/TestStand.luau",
+      "src/Server/Prototype.luau",
+      "src/Shared/Config.luau"
+    ],
+    "systems": [
+      "prototype-stand",
+      "shared-config"
+    ],
+    "reason": "Remove test consumables, charges, practice objects per owner request",
+    "created": "2026-12-14T13:55:04.709077+00:00",
+    "updated": "2026-12-14T13:55:04.709077+00:00"
   }
 ]
