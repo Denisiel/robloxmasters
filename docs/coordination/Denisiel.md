@@ -1,9 +1,9 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "CLIMB-P0",
-  "title": "GDD-19 P0 QA-01/02: shared stamina and Studio grip fixtures, no API or config changes",
+  "title": "P0 client and fixtures, 116 Lune pass, Studio simulated QA-01/02, manual and server checks pending. PR 2",
   "branch": "feature/climb-Denisiel",
   "systems": [
     "climb-stamina",
@@ -20,10 +20,10 @@
     "docs/P0.md",
     "world/P0"
   ],
-  "updated": "2026-12-14T13:28:51.515904+00:00",
-  "commit": "",
-  "progress": "GDD-19 P0 QA-01/02: shared stamina and Studio grip fixtures, no API or config changes",
+  "updated": "2026-12-14T13:37:42.822900+00:00",
+  "commit": "b6037a81e86f7a2872f27df12000a5816bc96e11",
+  "progress": "P0 client and fixtures, 116 Lune pass, Studio simulated QA-01/02, manual and server checks pending. PR 2",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel reviews PR 2, docs/P0.md. P1 contracts require separate approval."
 }
