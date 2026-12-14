@@ -29,12 +29,35 @@ return function(T: any)
 		T.near(HandStamina.step(5, false, 0, 1, other), 7, 1e-6)
 	end)
 
-	T.test("общий запас двух рук: сумма, расход суммой расходов", function()
+	T.test("QA-02: две руки делят нагрузку", function()
 		local mult = Config.SpriteHands.TWO_HAND_DRAIN_MULT
 		local a, b = HandStamina.stepPair(30, 90, def, def, 1, mult)
-		local total = 120 - 2 * def.DrainPerSecond * mult
-		T.near(a + b, total, 1e-6, "запас убыл на сумму расходов")
+		T.near(a + b, 116, 1e-6, "общий расход 4/с")
 		T.near(a, b, 1e-6, "при равных максимумах доли равны")
+	end)
+
+	T.test("QA-02: одна рука держит 24 с, две — 48 с", function()
+		for _, hz in { 30, 60, 144 } do
+			local single, a, b = def.MaxStamina, def.MaxStamina, def.MaxStamina
+			for tick = 1, 48 * hz do
+				single = HandStamina.step(single, true, 0, 1 / hz, def)
+				a, b = HandStamina.stepPair(a, b, def, def, 1 / hz, Config.SpriteHands.TWO_HAND_DRAIN_MULT)
+				if tick == 24 * hz then
+					T.near(single, 0, 1e-6)
+					T.near(a + b, 96, 1e-6)
+				end
+			end
+			T.near(a + b, 0, 1e-6)
+		end
+	end)
+
+	T.test("QA-02: частая смена хвата до регенерации не создаёт запас", function()
+		local a, b = 23, 85
+		for i = 1, 40 do
+			a, b = HandStamina.stepPair(a, b, def, def, 0.125, 1)
+			a, b = b, HandStamina.step(a, true, 0, 0.125, def)
+			T.near(a + b, 108 - i, 1e-6)
+		end
 	end)
 
 	T.test("деление запаса по доле максимума", function()
