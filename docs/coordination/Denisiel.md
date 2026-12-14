@@ -1,25 +1,25 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "HUD-P1",
-  "title": "HUD P1 corrected. Removed prototype items and card. Studio and 117 Lune checks.",
+  "status": "in_progress",
+  "task": "HUD-STYLE-P1",
+  "title": "Original warm dark HUD styling. Keep current indicators only.",
   "branch": "feature/p1-Denisiel",
   "systems": [
     "prototype-hud",
-    "movement"
+    "camera-ui"
   ],
   "paths": [
     "src/Client/PrototypeHud.luau",
-    "src/Client/Climb/ClimbController.luau",
+    "src/Client/CameraController.luau",
     "docs/HANDOFF.md",
     "docs/CHANGELOG.md",
     "docs/P1.md"
   ],
-  "updated": "2026-12-14T13:59:16.386207+00:00",
-  "commit": "f4209a7e991003ff948d16cd126c24fdeb7b460d",
-  "progress": "HUD P1 corrected. Removed prototype items and card. Studio and 117 Lune checks.",
+  "updated": "2026-12-14T14:04:30.225178+00:00",
+  "commit": "",
+  "progress": "Original warm dark HUD styling. Keep current indicators only.",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel reviews updated PR 3 and 4, docs/P1.md"
+  "next_action": ""
 }
