@@ -1,29 +1,38 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "CLIMB-P0",
-  "title": "P0 client and fixtures, 116 Lune pass, Studio simulated QA-01/02, manual and server checks pending. PR 2",
-  "branch": "feature/climb-Denisiel",
+  "status": "in_progress",
+  "task": "PROTO-P1",
+  "title": "P1 QA03-06/13. Separate draft feature/p1contracts-Denisiel for config and remotes. Studio copy only.",
+  "branch": "feature/p1-Denisiel",
   "systems": [
+    "movement",
     "climb-stamina",
-    "dev-stand"
+    "health",
+    "prototype-hud",
+    "dev-stand",
+    "prototype-input",
+    "shared-config",
+    "remotes"
   ],
   "paths": [
-    "src/Shared/Climb/HandStamina.luau",
+    "src/Shared/Config.luau",
+    "src/Shared/Remotes.luau",
     "src/Client/Climb/ClimbController.luau",
+    "src/Client/PrototypeHud.luau",
+    "src/Server/Main.server.luau",
+    "src/Server/Prototype.luau",
     "src/Server/Dev/TestStand.luau",
-    "tests/climb/handstamina.luau",
-    "tests/scenarios/p0.luau",
-    "docs/CHANGELOG.md",
+    "tests/climb/config.luau",
     "docs/HANDOFF.md",
-    "docs/P0.md",
-    "world/P0"
+    "docs/CHANGELOG.md",
+    "docs/P1.md",
+    "world/P1"
   ],
-  "updated": "2026-12-14T13:37:42.822900+00:00",
-  "commit": "b6037a81e86f7a2872f27df12000a5816bc96e11",
-  "progress": "P0 client and fixtures, 116 Lune pass, Studio simulated QA-01/02, manual and server checks pending. PR 2",
+  "updated": "2026-12-14T13:39:25.776608+00:00",
+  "commit": "",
+  "progress": "P1 QA03-06/13. Separate draft feature/p1contracts-Denisiel for config and remotes. Studio copy only.",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel reviews PR 2, docs/P0.md. P1 contracts require separate approval."
+  "next_action": ""
 }
