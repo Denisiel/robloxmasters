@@ -6,6 +6,7 @@ local process = require("@lune/process")
 local T = require("./lib/T")
 
 local suites = {
+	require("./inventory"),
 	require("./climb/edgegrip"),
 	require("./climb/config"),
 	require("./climb/surface"),

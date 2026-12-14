@@ -32,6 +32,7 @@ local Bindings = require(script.Parent.Parent:WaitForChild("InputBindings"))
 
 local CLIMBABLE_TAG = "Climbable"
 local Hud = require(script.Parent.Parent:WaitForChild("PrototypeHud"))
+local Inventory = require(script.Parent.Parent:WaitForChild("InventoryView"))
 local action = ReplicatedStorage:WaitForChild("ClimbRemotes"):WaitForChild("PrototypeAction") :: RemoteEvent
 local mantle: any = nil
 local LEAN_KEYS: { [Enum.KeyCode]: string } = {
@@ -209,6 +210,7 @@ end
 
 -- Пока кнопка удерживается, свободная рука ищет край каждый кадр.
 local function tryGrab(current: Rig, hand: Hand): ()
+	if Inventory.open or Inventory.held(hand.id) then return end
 	if os.clock() < dashUntil then return end
 	if not GripRules.CanGrab(os.clock(), lastGripTime, SpriteConfig.GRIP_COOLDOWN) then
 		return
@@ -430,6 +432,10 @@ local function step(dt: number): ()
 	end
 	if not climbing then updateStamina(current, dt) end
 	for _, hand in hands do
+		if Inventory.held(hand.id) and hand.state == "Gripping" then
+			hand.pressed = false
+			release(current, hand)
+		end
 		if hand.pressed and hand.state ~= "Gripping" then
 			tryGrab(current, hand)
 		end
@@ -477,6 +483,7 @@ end
 
 local function onHandInput(hand: Hand, state: Enum.UserInputState): Enum.ContextActionResult
 	local current = rig
+	if Inventory.input(hand.id, state) then return Enum.ContextActionResult.Sink end
 	if state == Enum.UserInputState.Begin then
 		hand.pressed = true
 		-- Отпускание могло потеряться при потере фокуса окна: новое нажатие сперва отпускает руку.
@@ -602,6 +609,7 @@ function ClimbController.start(): ()
 		giveTestItem(hands[2])
 	end
 	Hud.start(player)
+	Inventory.start(hands)
 	Bindings.bind("Mantle",startMantle)
 
 

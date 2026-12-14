@@ -101,10 +101,11 @@ local function step(dt: number): ()
 		line.BackgroundTransparency = 1 - strength * 0.65
 	end
 	camera.CameraType = Enum.CameraType.Scriptable
-	UserInputService.MouseBehavior = Enum.MouseBehavior.LockCenter
-	UserInputService.MouseIconEnabled = false
+	local bagOpen = Players.LocalPlayer:GetAttribute("BagOpen") == true
+	UserInputService.MouseBehavior = if bagOpen then Enum.MouseBehavior.Default else Enum.MouseBehavior.LockCenter
+	UserInputService.MouseIconEnabled = bagOpen
 
-	local delta = UserInputService:GetMouseDelta()
+	local delta = if bagOpen then Vector2.zero else UserInputService:GetMouseDelta()
 	yaw -= delta.X * settings.sensitivity
 	pitch = math.clamp(pitch - delta.Y * settings.sensitivity, -settings.pitchLimit, settings.pitchLimit)
 
