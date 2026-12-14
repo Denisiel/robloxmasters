@@ -6,7 +6,9 @@ local RunService = game:GetService("RunService")
 
 local FOLDER_NAME = "ClimbRemotes"
 
-local RELIABLE = { "ClimbGrab", "ClimbRelease", "ClimbDash", "ClimbMode", "ClimbState" }
+-- PrototypeAction: клиент передаёт действие и направление либо точку хвата.
+-- Результат и таймеры возвращаются атрибутами персонажа только на тестовом стенде.
+local RELIABLE = { "ClimbGrab", "ClimbRelease", "ClimbDash", "ClimbMode", "ClimbState", "PrototypeAction" }
 local UNRELIABLE = { "ClimbStaminaSync" }
 
 local Remotes = {}

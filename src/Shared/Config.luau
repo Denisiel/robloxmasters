@@ -6,9 +6,17 @@ local Config = {}
 Config.Movement = { walkSpeed = 22, sprintSpeed = 32 }
 Config.Controls = {
  Sprint = { "LeftShift", "RightShift" },
- Dash = { "Space" },
+ Dash = { "LeftAlt", "RightAlt" },
+ Mantle = { "Space" },
  GrabLeft = { "MouseButton1" },
  GrabRight = { "MouseButton2" },
+}
+
+-- GDD-15 TEST, только для изолированной сборки.
+Config.Prototype = {
+	mantleTime = 0.3,
+	maxHealth = 100, regenDelay = 8, regenRate = 2,
+	fallDamage = 10,
 }
 
 Config.Climb = {
@@ -95,11 +103,11 @@ Config.SpriteHands = {
 	bodyCollisionSize = { x = 2.2, y = 5.6, z = 2.2 },
 	collisionSkin = 0.06,
 	wallSlideFactor = 0.5,
-	-- Скорость прыжка с хвата по направлению взгляда, студов в секунду.
+	-- Дэш по направлению взгляда, студов в секунду.
 	DASH_IMPULSE = 65,
 	DASH_DURATION = 0.2,
 	DASH_EXIT_SPEED = 22,
-	DASH_COOLDOWN = 1.0,
+	DASH_COOLDOWN = 10,
 	-- Asset ID загруженных PNG из assets/sprites/hands. Пустая строка: спрайт ещё не загружен.
 	images = {
 		Hand9_Left = "rbxassetid://86119747347872",
@@ -186,7 +194,7 @@ Config.Camera = {
 	cameraCollisionRadius = 0.35,
 	sensitivity = 0.003,
 	pitchLimit = 1.4,
-	crosshairSize = 6,
+	crosshairSize = 4,
 	crosshairColor = { r = 255, g = 255, b = 255 },
 	crosshairCooldownColor = { r = 230, g = 70, b = 50 },
 	renderPriorityOffset = 1,
