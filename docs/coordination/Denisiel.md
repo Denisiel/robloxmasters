@@ -1,24 +1,16 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "GDD-062",
-  "title": "Voice addendum, Miro visual specs and v0.1 test plan, documentation only",
+  "title": "Published voice addendum, Miro 00-18, static audit and test plan.",
   "branch": "feature/gdd-Denisiel",
-  "systems": [
-    "game-design-documentation"
-  ],
-  "paths": [
-    "docs/gdd",
-    "docs/INDEX.md",
-    "docs/MIRO_SYNC.md",
-    "docs/CHANGELOG.md",
-    "docs/HANDOFF.md"
-  ],
-  "updated": "2026-12-14T12:48:51.055713+00:00",
-  "commit": "",
-  "progress": "Voice addendum, Miro visual specs and v0.1 test plan, documentation only",
+  "systems": [],
+  "paths": [],
+  "updated": "2026-12-14T12:56:55.304032+00:00",
+  "commit": "36ee67a",
+  "progress": "Published voice addendum, Miro 00-18, static audit and test plan.",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel owns review. See docs/gdd/SYNC.md and 17_OPEN.md. Studio not connected. No gameplay changes."
 }
