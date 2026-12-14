@@ -103,7 +103,7 @@ local function input(player: Player, kind: any, arg: any, point: any)
 			return vector.create(v.X, v.Y, v.Z)
 		end
 		local size = vec(part.Size)
-		if not EdgeGrip.isNarrow(size, Config.Climb.gripHandWidth) then
+		if not part:GetAttribute("Portal") and not EdgeGrip.isNarrow(size, Config.Climb.gripHandWidth) then
 			local edge = EdgeGrip.find(
 				vec(part.CFrame:PointToObjectSpace(hit.Position)),
 				size,
@@ -116,7 +116,7 @@ local function input(player: Player, kind: any, arg: any, point: any)
 				return
 			end
 		end
-		if Inventory.grip(player, arg, true) then s.grips[arg] = point end
+		if Inventory.grip(player, arg, true, if part:GetAttribute("Portal") then part else nil) then s.grips[arg] = point end
 		return
 	end
 end
@@ -126,6 +126,7 @@ local function tickState(s: any, now: number, dt: number)
 	local y = s.root.Position.Y
 	if Inventory.consumeArrival(s.player) then
 		s.air = false
+		s.grips={}
 		s.peak = y
 	end
 	for id, point in s.grips do
@@ -144,6 +145,7 @@ local function tickState(s: any, now: number, dt: number)
 		if s.air then
 			local loss = Prototype.fall(s.peak - y)
 			if loss > 0 then
+				if loss>=h.Health then s.char:SetAttribute("FallDeath",true) end
 				h.Health = math.max(0, h.Health - loss)
 				s.lastHit = now
 			end

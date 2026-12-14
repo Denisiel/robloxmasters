@@ -238,7 +238,7 @@ local function tryGrab(current: Rig, hand: Hand): ()
 	local localNormal = part.CFrame:VectorToObjectSpace(hit.Normal)
 	local edge, edgeNormal = EdgeGrip.find(toVector(localPoint), toVector(part.Size), part.CFrame.UpVector.Y,
 		localNormal.Y, Config.Climb.edgeGrabTolerance, Config.Climb.edgeMinUpDot)
-	if narrow then edge = toVector(localPoint); edgeNormal = toVector(localNormal) end
+	if narrow or part:GetAttribute("Portal") then edge = toVector(localPoint); edgeNormal = toVector(localNormal) end
 	if edge == nil or edgeNormal == nil then return end
 	local point = part.CFrame:PointToWorldSpace(toVector3(edge))
 	local normal = part.CFrame:VectorToWorldSpace(toVector3(edgeNormal))
@@ -609,7 +609,15 @@ function ClimbController.start(): ()
 		giveTestItem(hands[2])
 	end
 	Hud.start(player)
-	Inventory.start(hands)
+	Inventory.start(hands,function(pos:Vector3)
+		resetHands()
+		local current=rig
+		if current then
+			current.root.CFrame=CFrame.new(pos)
+			current.root.AssemblyLinearVelocity=Vector3.zero
+			CameraController.setAim(0,0.12)
+		end
+	end)
 	Bindings.bind("Mantle",startMantle)
 
 

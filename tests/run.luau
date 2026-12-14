@@ -7,6 +7,7 @@ local T = require("./lib/T")
 
 local suites = {
 	require("./inventory"),
+	require("./expedition"),
 	require("./climb/edgegrip"),
 	require("./climb/config"),
 	require("./climb/surface"),
