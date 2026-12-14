@@ -1,9 +1,9 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "in_progress",
+  "status": "completed",
   "task": "HUD-P1-STAND",
-  "title": "Remove test consumables, charges, practice objects per owner request",
+  "title": "HUD P1 corrected. Removed prototype items and card. Studio and 117 Lune checks.",
   "branch": "feature/p1-Denisiel",
   "systems": [
     "prototype-stand",
@@ -14,10 +14,10 @@
     "src/Server/Prototype.luau",
     "src/Shared/Config.luau"
   ],
-  "updated": "2026-12-14T13:55:04.709077+00:00",
-  "commit": "",
-  "progress": "Remove test consumables, charges, practice objects per owner request",
+  "updated": "2026-12-14T13:58:44.640546+00:00",
+  "commit": "f4209a7e991003ff948d16cd126c24fdeb7b460d",
+  "progress": "HUD P1 corrected. Removed prototype items and card. Studio and 117 Lune checks.",
   "blockers": [],
   "contracts": [],
-  "next_action": ""
+  "next_action": "Denisiel reviews updated PR 3 and 4, docs/P1.md"
 }
