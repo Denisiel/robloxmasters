@@ -32,8 +32,8 @@ function HandStamina.split(total: number, maxA: number, maxB: number): (number, 
 	return maxA * fraction, maxB * fraction
 end
 
--- Обе руки закреплены: запас общий, текущее значение равно сумме, расход равен сумме расходов,
--- умноженной на drainMult. Возвращает доли рук после шага; при нуле запаса обе получают 0.
+-- Два хвата делят нагрузку поровну, даже на разных точках (MV-04/05).
+-- Сохраняем прежнее распределение остатка пропорционально ёмкости рук.
 function HandStamina.stepPair(
 	a: number,
 	b: number,
@@ -42,7 +42,7 @@ function HandStamina.stepPair(
 	dt: number,
 	drainMult: number
 ): (number, number)
-	local drain = (pa.DrainPerSecond + pb.DrainPerSecond) * drainMult * dt
+	local drain = (pa.DrainPerSecond + pb.DrainPerSecond) / 2 * drainMult * dt
 	local total = math.max(a + b - drain, 0)
 	return HandStamina.split(total, pa.MaxStamina, pb.MaxStamina)
 end

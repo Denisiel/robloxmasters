@@ -245,7 +245,12 @@ end
 local function updateStamina(current: Rig, dt: number): ()
 	for _, hand in hands do
 		if hand.state ~= "Gripping" then
+			local view = hand.view
+			local params = view:StaminaParams()
+			-- В кадре на границе задержки восстанавливаем только время после неё.
 			hand.freeTime += dt
+			local regenDt = math.clamp(hand.freeTime - params.RegenDelay, 0, dt)
+			view:SetStamina(HandStamina.step(view:GetStamina(), false, hand.freeTime, regenDt, params))
 		end
 	end
 	local held = grippingHands()
@@ -261,13 +266,9 @@ local function updateStamina(current: Rig, dt: number): ()
 		)
 		a:SetStamina(nextA)
 		b:SetStamina(nextB)
-	end
-	for _, hand in hands do
-		local view = hand.view
-		local gripping = hand.state == "Gripping"
-		if #held ~= 2 or not gripping then
-			view:SetStamina(HandStamina.step(view:GetStamina(), gripping, hand.freeTime, dt, view:StaminaParams()))
-		end
+	elseif #held == 1 then
+		local view = held[1].view
+		view:SetStamina(HandStamina.step(view:GetStamina(), true, 0, dt, view:StaminaParams()))
 	end
 	for _, hand in held do
 		if hand.view:GetStamina() <= 0 then

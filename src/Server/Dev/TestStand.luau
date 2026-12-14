@@ -133,6 +133,19 @@ local function buildWall(parent: Instance): ()
 	CollectionService:AddTag(part, "Climbable")
 end
 
+-- QA-01/02: два разных края в пределах досягаемости со старта.
+local function buildGripCourse(parent: Instance): ()
+	local z = Config.DevStand.wall.z + Config.DevStand.wall.thickness / 2 + 2
+	for index, height in { 6, 8 } do
+		local x = if index == 1 then -3 else 3
+		local part = newPart(`P0Edge{index}`, Vector3.new(5, 2, 4), Vector3.new(x, height - 1, z), parent)
+		part.Color = if index == 1 then Color3.fromRGB(29, 151, 152) else Color3.fromRGB(238, 154, 56)
+		CollectionService:AddTag(part, "Climbable")
+	end
+	local t = Config.DevStand.wireThickness
+	newGrip("P0Rod", Vector3.new(5, t, t), Vector3.new(-9, 7, z + 2), "Dry", parent)
+end
+
 function TestStand.build(): ()
 	assert(RunService:IsStudio(), "тестовый стенд собирается только в Studio")
 	if workspace:FindFirstChild(Config.DevStand.folderName) then
@@ -143,6 +156,7 @@ function TestStand.build(): ()
 	buildGround(folder)
 	buildGroundWires(folder)
 	buildWall(folder)
+	buildGripCourse(folder)
 	for _, height in Config.DevStand.platformHeights do
 		if height > 0 then
 			buildPlatform(height, folder)

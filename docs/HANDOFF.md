@@ -1,4 +1,12 @@
 # Handoff
+
+## CLIMB-P0 · 14.12.2026
+
+Denisiel ведёт ревью. [Замеры и стенд](P0.md). QA-01/02 проверены через обработчики в Studio.
+Остались ручной ввод, проверка границы 15 студов в игре и отдельное согласование серверной модели.
+Далее по GDD-19 идёт P1. Настройки и контракты в P0 не менялись.
+
+## История импорта
 Imported game files unchanged. Infrastructure bootstrap is incomplete: install verified tool releases, run format/lint/type/unit checks, test concurrent rejected pushes, configure CI, validate Rojo on a Place copy, connect Miro and second developer.
 No actual Miro requirements snapshot or Studio playtest available. Do not claim production readiness. Do not start gameplay work.
 
