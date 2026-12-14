@@ -1,29 +1,46 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "HUD-HUB",
-  "title": "Hub and inventory UI updated; Studio click, H, Tab, V verified. 124 tests passed.",
-  "branch": "feature/inventory-Denisiel",
+  "status": "in_progress",
+  "task": "EXP-P2-P4",
+  "title": "P2-P4 continued prototype in Studio copy, rules PR feature/runrules-Denisiel, no production data",
+  "branch": "feature/expedition-Denisiel",
   "systems": [
     "inventory",
     "inventory-ui",
+    "climb-hands",
     "hub-storage",
-    "camera-ui"
+    "expedition",
+    "portal",
+    "economy",
+    "party",
+    "encounters"
   ],
   "paths": [
-    "src/Client/InventoryView.luau",
-    "src/Client/CameraController.luau",
     "src/Server/InventoryService.luau",
+    "src/Server/Expedition.luau",
     "src/Server/Prototype.luau",
+    "src/Server/Market.luau",
+    "src/Server/Encounters.luau",
+    "src/Client/Climb/ClimbController.luau",
+    "src/Client/InventoryView.luau",
+    "src/Client/PrototypeHud.luau",
+    "src/Client/CameraController.luau",
+    "src/Client/ItemModels.luau",
+    "src/Client/RunView.luau",
+    "src/Shared/Inventory.luau",
+    "src/Shared/RunRules.luau",
+    "tests/run.luau",
+    "tests/expedition.luau",
     "docs/HANDOFF.md",
     "docs/CHANGELOG.md",
-    "docs/Inventory.md"
+    "docs/Expedition.md",
+    "world/Expedition"
   ],
-  "updated": "2026-12-14T14:45:59.408263+00:00",
-  "commit": "93144bd391c6c607136a26c518b84389560f7fb7",
-  "progress": "Hub and inventory UI updated; Studio click, H, Tab, V verified. 124 tests passed.",
+  "updated": "2026-12-14T14:58:04.766188+00:00",
+  "commit": "",
+  "progress": "P2-P4 continued prototype in Studio copy, rules PR feature/runrules-Denisiel, no production data",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel reviews PR 6. See docs/Inventory.md"
+  "next_action": ""
 }
