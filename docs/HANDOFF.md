@@ -1,5 +1,7 @@
 # Handoff
 
+INTRO-01 · Denisiel проверяет [первый вход](Intro.md) поверх #8. Следующий этап ждёт оценки меню.
+
 EXP-P2-P4 · Denisiel проверяет feature/runrules-Denisiel поверх inventory, затем feature/expedition-Denisiel. [Сценарии и ограничения](Expedition.md). Следующая проверка требует нескольких клиентов Studio. Данные тестовые, в пределах одного сервера.
 
 HUD-HUB · Ревью Denisiel в #6. Только в хабе доступны H для перехода к хранилищу и V для запуска. Tab открывает упрощённый рюкзак.
