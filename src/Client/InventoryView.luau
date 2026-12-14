@@ -103,7 +103,7 @@ local function icon(p: Instance, it: any, x: number, y: number, z: number): View
 	end
 	return view
 end
-local function send(op: string, id: number?, dest: string?, x: number?, y: number?)
+local function send(op: string, id: any, dest: string?, x: number?, y: number?)
 	if s then
 		remote:FireServer(s.rev, op, id, dest, x, y)
 	end
@@ -351,6 +351,7 @@ local function toggle(value: boolean)
 	dragging = nil
 	untilTime = 0
 	player:SetAttribute("BagOpen", value)
+	journey.bag(value)
 	stage.Visible = value
 	blur.Size = if value then 15 else 0
 	local cross = player.PlayerGui:FindFirstChild("Crosshair")
@@ -397,7 +398,7 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 	local held = V.held(side)
 	previewSide = side
 	if not V.open then
-		if hub.Visible and cursorFree() then
+		if (hub.Visible or s.loot) and cursorFree() then
 			return true
 		end
 		if held then
@@ -443,6 +444,9 @@ local function preview()
 	if hovered then
 		local d = M.catalog[hovered.k]
 		msg = d.name .. "   ·   " .. d.desc
+		if hovered.k == "relic" then
+			msg ..= " · " .. require(game.ReplicatedStorage.Shared.RunRules).names[hovered.origin or 1]
+		end
 		if hovered.safe > 0 then
 			msg ..= "   ·   Защищено " .. hovered.safe
 		end
@@ -552,14 +556,14 @@ function V.start(h: any, travel: (Vector3) -> ())
 			or effect == "death"
 			or effect == "transition"
 			or effect == "success"
-			or s.loot
+			or s.shop
 		then
 			toggle(false)
 			return
 		end
 		if effect == "L" or effect == "R" then
 			local v = hands[effect].view
-			v:SetStamina(math.min(v:StaminaParams().MaxStamina, v:GetStamina() + 20))
+			v:SetStamina(math.min(v:StaminaParams().MaxStamina, v:GetStamina() + (s.gain or 20)))
 		end
 		if msg then
 			note = msg
@@ -594,6 +598,9 @@ function V.start(h: any, travel: (Vector3) -> ())
 		if player:GetAttribute("RunModal") then
 			return
 		end
+		if not processed and s and s.run and not V.open and input.KeyCode == Enum.KeyCode.F then
+			send("cast", workspace.CurrentCamera.CFrame.LookVector)
+		end
 		if
 			input.KeyCode == Enum.KeyCode.E
 			and s
@@ -605,7 +612,9 @@ function V.start(h: any, travel: (Vector3) -> ())
 			send("gate")
 		end
 		if not processed and hub.Visible then
-			if input.KeyCode == Enum.KeyCode.H then
+			if input.KeyCode == Enum.KeyCode.T then
+				send("social")
+			elseif input.KeyCode == Enum.KeyCode.H then
 				requestHub("storage")
 			elseif input.KeyCode == Enum.KeyCode.V then
 				requestHub("start")

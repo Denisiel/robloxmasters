@@ -60,6 +60,120 @@ function V.toast(str: string, duration: number)
 		end
 	end)
 end
+local function shop(s: any, msg: string?)
+	local data = s.shop
+	local k = data.kind
+	local titles = {
+		sell = "СКУПЩИК",
+		identify = "ЗНАТОК",
+		list = "ОБМЕН",
+		invite = "ЗАЯВКА НА ОБМЕН",
+		sent = "ОЖИДАНИЕ",
+		trade = "ОБМЕН",
+	}
+	row(modal, 12, (titles :: any)[k], 21)
+	row(modal, 49, msg or ((data.name or "Хранилище") .. "   ◆   " .. s.coins .. " мон."), 14)
+	local list = Instance.new("ScrollingFrame")
+	list.BackgroundTransparency = 1
+	list.BorderSizePixel = 0
+	list.ScrollBarThickness = 4
+	list.Position = UDim2.fromOffset(0, 88)
+	list.Size = UDim2.new(1, 0, 0, 225)
+	list.Parent = modal
+	local y = 0
+	local function line(t: string, action: any?)
+		row(list, y, t, 14, action)
+		y += 40
+	end
+	local function name(it: any): string
+		return M.catalog[it.k].name .. (if it.k == "relic" then " · " .. R.names[it.origin or 1] else "")
+	end
+	local ids = {}
+	local total = 0
+	local confirm: any
+	if k == "list" then
+		for _, p in data.people do
+			line(p.name, function()
+				send("invite", p.id)
+			end)
+		end
+		if y == 0 then
+			line("В хабе нет свободных игроков")
+		end
+	elseif k == "trade" then
+		line(data.name .. "   ·   " .. data.payment .. " мон.   " .. (if data.confirmed then "✓" else "…"))
+		for _, it in data.theirs do
+			line(name(it) .. "  ×" .. it.n)
+		end
+		line("Твоё предложение  ·  нажми для добавления")
+		line("Монеты   " .. data.coins .. "   +10", function()
+			send("coin", if data.coins >= s.coins then 0 else math.min(data.coins + 10, s.coins))
+		end)
+	end
+	if k == "sell" or k == "identify" or k == "trade" then
+		for _, it in s.items do
+			if it.p ~= "store" then
+				continue
+			end
+			if k == "identify" then
+				if it.k == "relic" then
+					line(name(it) .. "   ◆ " .. R.cost(it), function()
+						send("identify", it.id)
+					end)
+				end
+			elseif k == "trade" and not it.bound then
+				line(name(it) .. "   " .. (data.mine[tostring(it.id)] or 0) .. "/" .. it.n, function()
+					send("offer", it.id)
+				end)
+			elseif k == "sell" then
+				local price = R.price[it.k] * it.n
+				local label = name(it) .. " ×" .. it.n .. "   ◆ " .. price
+				local btn: any
+				btn = row(list, y, label, 14, function()
+					local i = table.find(ids, it.id)
+					if i then
+						table.remove(ids, i)
+						total -= price
+						btn.Text = label
+					else
+						table.insert(ids, it.id)
+						total += price
+						btn.Text = "✓   " .. label
+					end
+					confirm.Text = "SELL   +" .. total
+				end)
+				y += 40
+			end
+		end
+		if y == 0 then
+			line(
+				if k == "identify"
+					then "Нет неопознанных находок"
+					else "Хранилище пусто"
+			)
+		end
+	end
+	list.CanvasSize = UDim2.fromOffset(0, y)
+	if k == "sell" then
+		confirm = row(modal, 324, "SELL   +0", 16, function()
+			if #ids > 0 then
+				send("sell", ids)
+			end
+		end)
+	elseif k == "trade" or k == "invite" then
+		row(modal, 324, if data.accepted then "ПОДТВЕРЖДЕНО" else "ПРИНЯТЬ", 16, function()
+			send("accept")
+		end)
+	end
+	row(modal, 371, "ЗАКРЫТЬ", 15, function()
+		send("leave")
+	end)
+end
+function V.bag(open: boolean)
+	if player:GetAttribute("LootOpen") then
+		modal.Visible = not open
+	end
+end
 function V.update(s: any, effect: string?, msg: string?)
 	if effect == "start" or effect == "transition" then
 		V.toast(R.names[s.zone], 2.5)
@@ -70,19 +184,32 @@ function V.update(s: any, effect: string?, msg: string?)
 	end
 	local stat = s.report
 	local loot = s.loot
-	modal.Visible = stat ~= nil or loot ~= nil
-	player:SetAttribute("RunModal", modal.Visible)
+	modal.Visible = stat ~= nil or loot ~= nil or s.shop ~= nil
+	player:SetAttribute("RunModal", stat ~= nil or s.shop ~= nil)
+	player:SetAttribute("LootOpen", loot ~= nil)
 	modal:ClearAllChildren()
 	if not modal.Visible then
 		return
 	end
-	banner.Visible = false
+	if not loot then
+		banner.Visible = false
+	end
+	modal.AnchorPoint = if loot then Vector2.new(1, 0.5) else Vector2.new(0.5, 0.5)
+	modal.Position = if loot then UDim2.new(1, -52, 0.5, 0) else UDim2.fromScale(0.5, 0.5)
+	if loot and player:GetAttribute("BagOpen") then
+		modal.Visible = false
+	end
 	Instance.new("UICorner", modal)
 	Instance.new("UIStroke", modal).Color = gold
 	local size = workspace.CurrentCamera.ViewportSize
 	modal.Size = UDim2.fromOffset(420, 424)
-	Instance.new("UIScale", modal).Scale = math.min(1, size.X / 450, size.Y / 510)
-	row(modal, 18, if stat then "ВЫЛАЗКА ЗАВЕРШЕНА" else "ВЫБЕРИ ОДИН ПРЕДМЕТ", 21)
+	Instance.new("UIScale", modal).Scale =
+		math.min(if loot then 0.77 else 1, size.X / (if loot then 1160 else 450), size.Y / 510)
+	if s.shop then
+		shop(s, msg)
+		return
+	end
+	row(modal, 18, if stat then "ВЫЛАЗКА ЗАВЕРШЕНА" else "CTRL  ·  ВЫБЕРИ ПРЕДМЕТ", 21)
 	if stat then
 		row(modal, 60, R.names[stat.zone] .. "   ◆   " .. math.floor(stat.height * R.meters) .. " м", 17)
 		row(modal, 96, "Опыт  +" .. stat.xp .. "      Монеты  +" .. stat.coins, 16)
@@ -115,7 +242,7 @@ function V.update(s: any, effect: string?, msg: string?)
 				end
 		)
 	end
-	row(modal, 369, if stat then "В ХАБ" else "ПРОПУСТИТЬ", 16, function()
+	row(modal, 369, if stat then "В ХАБ" else "×   ПРОПУСТИТЬ", 16, function()
 		send(if stat then "dismiss" else "choose", 0)
 	end)
 end

@@ -3,6 +3,8 @@ local Players = game:GetService("Players")
 local M = require(game.ReplicatedStorage.Shared.Inventory)
 local R = require(game.ReplicatedStorage.Shared.RunRules)
 local Expedition = require(script.Parent.Expedition)
+local Market = require(script.Parent.Market)
+local Encounters = require(script.Parent.Encounters)
 local Service = {}
 local sessions: { [Player]: any } = {}
 local event: RemoteEvent
@@ -16,29 +18,26 @@ local function send(p: Player, a: any, msg: string?, effect: string?)
 	R.refresh(s, os.time())
 	local items = {}
 	for _, it in s.items do
-		if (it.p ~= "store" and it.p ~= "inbox") or a.storage then
+		if (it.p ~= "store" and it.p ~= "inbox") or a.storage or (a.shop and it.p == "store") then
 			table.insert(items, it)
 		end
 	end
-	event:FireClient(
-		p,
-		{
-			items = items,
-			run = s.run,
-			bind = s.bind,
-			rev = s.rev,
-			storage = a.storage,
-			base = a.chest.Position,
-			report = a.report,
-			destination = a.destination,
-			zone = if s.run then a.stats.zone else 0,
-			loot = a.queue and a.queue[1],
-			coins = s.coins,
-			xp = s.xp,
-		},
-		msg,
-		effect
-	)
+	event:FireClient(p, {
+		items = items,
+		shop = Market.view(p, a),
+		gain = a.gain,
+		run = s.run,
+		bind = s.bind,
+		rev = s.rev,
+		storage = a.storage,
+		base = a.chest.Position,
+		report = a.report,
+		destination = a.destination,
+		zone = if s.run then a.stats.zone else 0,
+		loot = a.queue and a.queue[1],
+		coins = s.coins,
+		xp = s.xp,
+	}, msg, effect)
 end
 local function box(name: string, size: Vector3, pos: Vector3, color: Color3): Part
 	local part = Instance.new("Part")
@@ -62,7 +61,9 @@ local function pickup(it: any, pos: Vector3, folder: Instance?)
 	prompt.ActionText = "Взять"
 	prompt.ObjectText = part.Name .. " ×" .. it.n
 	prompt.MaxActivationDistance = 7
-	prompt.Parent = part
+	local anchor = Instance.new("Attachment", part)
+	anchor.Position = Vector3.new(0, 1.3, 0)
+	prompt.Parent = anchor
 	local used = false
 	prompt.Triggered:Connect(function(p)
 		local a = sessions[p]
@@ -127,6 +128,13 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 		send(p, a)
 		return
 	end
+	if Market.handle(p, a, op, id) then
+		return
+	end
+	if op == "cast" then
+		Encounters.cast(p, a, root, id)
+		return
+	end
 	if op == "gate" then
 		Expedition.activate(p, a, root)
 		return
@@ -174,7 +182,8 @@ local function input(p: Player, rev: any, op: any, id: any, dest: any, x: any, y
 			root.Position + root.CFrame.LookVector * 2
 		)
 	elseif it and (it.p == "L" or it.p == "R") and not a.grip[it.p] and op == "use" then
-		if it.k == "food" then
+		if it.k == "food" or it.k == "sun" or it.k == "moon" then
+			a.gain = if it.k == "sun" then 30 elseif it.k == "moon" then 15 else 20
 			effect = it.p
 			M.consume(s, it)
 		elseif it.k == "lamp" or it.k == "compass" then
@@ -261,6 +270,7 @@ function Service.consumeArrival(p: Player): boolean
 end
 function Service.start(remote: RemoteEvent)
 	event = remote
+	Market.start(sessions, send, live)
 	remote.OnServerEvent:Connect(input)
 	Players.PlayerAdded:Connect(join)
 	Players.PlayerRemoving:Connect(function(p)
@@ -268,6 +278,7 @@ function Service.start(remote: RemoteEvent)
 			if sessions[p].s.run then
 				Expedition.finish(p, sessions[p], false, true)
 			end
+			Market.close(p)
 			sessions[p].chest:Destroy()
 			sessions[p] = nil
 		end
@@ -276,5 +287,6 @@ function Service.start(remote: RemoteEvent)
 		join(p)
 	end
 	Expedition.start(sessions, send, live, pickup)
+	Encounters.start(sessions, send, live)
 end
 return Service

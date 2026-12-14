@@ -103,6 +103,9 @@ local function build(k: string): Model
 		band(1.24, 1.7, 0.06, brass)
 		band(0, 1.88, 1.12, ivory)
 		piece(v(0.61, 0.61, 0.09), cf(0, 0, 0.96) * rot(0, 0, 0.78), rgb(155, 57, 25))
+	elseif k == "sun" or k == "moon" then
+		loop(cf(0, 0, 0), 1.25, 0.18, brass, 18)
+		piece(v(1.42, 1.42, 1.42), rot(0.62, 0.75, 0), if k == "sun" then rgb(255, 157, 48) else rgb(119, 204, 255))
 	elseif k == "key" then
 		loop(cf(-1.05, 0, 0), 0.57, 0.23, brass, 12)
 		piece(v(2.24, 0.26, 0.27), cf(0.56, 0, 0), rim)
@@ -146,11 +149,8 @@ function Models.draw(parent: Instance, k: string, x: number, y: number, scale: n
 		end
 		for i = 0, 7 do
 			local corner = p.CFrame:PointToWorldSpace(
-				p.Size * v(
-						if i % 2 == 0 then -0.5 else 0.5,
-						if i % 4 < 2 then -0.5 else 0.5,
-						if i < 4 then -0.5 else 0.5
-					)
+				p.Size
+					* v(if i % 2 == 0 then -0.5 else 0.5, if i % 4 < 2 then -0.5 else 0.5, if i < 4 then -0.5 else 0.5)
 			)
 			local d = facing:VectorToObjectSpace(corner - box.Position)
 			radius = math.max(radius, math.max(math.abs(d.X), math.abs(d.Y)) * 5.04 + d.Z)
