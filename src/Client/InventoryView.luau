@@ -19,6 +19,11 @@ local dragging: any = nil
 local zones: { any } = {}
 local scale = 1
 local cx = 520
+local cy = 330
+local packing = false
+local function spatial(): boolean
+	return s ~= nil and (s.run == true or (packing and not s.storage))
+end
 
 local note = ""
 local untilTime = 0
@@ -171,13 +176,24 @@ local function hit(): (any, number, number)
 			return t, x, y
 		end
 	end
+	if spatial() and (x - 520) ^ 2 + (y - cy) ^ 2 <= M.radius ^ 2 then
+		return { k = "bag", it = M.at(s, "bag", x - 520, y - cy) }, x, y
+	end
 	return nil, x, y
 end
 local function chip(it: any, x: number, y: number, w: number, h: number)
 	local holding = it.p == "L" or it.p == "R"
-	local tile =
-		rect(stage, x, y, w, h, if holding then rgb(35, 106, 110) else earth, 16, if holding then green else bronze)
+	local safe = s.run and not holding and (it.safe or 0) > 0
+	local partial = safe and it.safe < it.n
+	local border = if partial then gold elseif safe or (holding and not s.run) then green else bronze
+	local tile = rect(stage, x, y, w, h, if holding then rgb(35, 106, 110) else earth, 16, border)
 	tile.Name = "Item_" .. it.k
+	if safe then
+		local edge = tile:FindFirstChildOfClass("UIStroke")
+		if edge then
+			edge.Thickness = 2
+		end
+	end
 	local line = tile:FindFirstChildOfClass("UIStroke")
 	if line then
 		tile.MouseEnter:Connect(function()
@@ -185,8 +201,8 @@ local function chip(it: any, x: number, y: number, w: number, h: number)
 			line.Thickness = 3
 		end)
 		tile.MouseLeave:Connect(function()
-			line.Color = if holding then green else bronze
-			line.Thickness = 1.5
+			line.Color = border
+			line.Thickness = if safe then 2 else 1.5
 		end)
 	end
 	icon(tile, it, w / 2, h / 2 - 10, math.min(1, (h - 20) / 72))
@@ -194,7 +210,10 @@ local function chip(it: any, x: number, y: number, w: number, h: number)
 	name.TextScaled = true
 	local cap = Instance.new("UITextSizeConstraint", name)
 	cap.MaxTextSize = 16
-	if it.n > 1 then
+	if partial then
+		local tag = rect(tile, w / 2, 4, math.min(w, 76), 20, gold, 9)
+		txt(tag, tag.Size.X.Offset / 2, 10, tag.Size.X.Offset, tostring(it.safe) .. "/" .. it.n .. " safe", 12, ink)
+	elseif it.n > 1 then
 		local tag = rect(tile, w - 17, 13, 35, 23, gold, 9)
 		txt(tag, 17, 11, 35, "×" .. it.n, 14, ink)
 	end
@@ -219,6 +238,91 @@ local function panel(x: number, w: number, title: string, detail: string)
 	sub.TextXAlignment = Enum.TextXAlignment.Left
 	sub.AnchorPoint = Vector2.new(0, 0.5)
 end
+local function quickSlot(i: number, x: number, y: number)
+	local k = tostring(i)
+	local it = M.at(s, k)
+	if it then
+		chip(it, x, y, 100, 98)
+	else
+		rect(stage, x, y, 100, 98, rgb(26, 38, 57), 16, bronze)
+		txt(stage, x, y, 70, "+", 32, bronze)
+		zone(k, x, y, 100, 98)
+	end
+	local badge = rect(stage, x - 36, y - 39, 29, 29, gold, 10)
+	txt(badge, 14, 14, 29, k, 18, ink)
+	local hand = rect(stage, x, y + 79, 100, 36, earth, 12)
+	txt(hand, 50, 18, 100, if s.bind[i] == "L" then "Left" else "Right", 16, cream)
+	zone("bind", x, y + 79, 100, 36, nil, i)
+end
+
+local function fieldPack()
+	local mid = 520
+	local radius = M.radius
+	rect(stage, mid, 345, 720, 566, rgb(13, 23, 39), 32)
+	rect(stage, mid, 339, 720, 566, ink, 32, bronze)
+	txt(stage, mid, 96, 350, if s.run then "Expedition pack" else "Pack layout", 30, cream)
+	if not s.run then
+		button("layout", 244, 100, 116, "‹  Grid")
+	end
+	button("exit", 837, 100, 44, "×")
+	local rim = rect(stage, mid, cy, radius * 2 + 20, radius * 2 + 20, earth, radius + 10, bronze)
+	rim.Name = "FieldPack"
+	rect(stage, mid, cy, radius * 2, radius * 2, rgb(21, 33, 52), radius, gold)
+	for i = 0, 31 do
+		local a = i * math.pi / 16
+		rect(
+			stage,
+			mid + math.cos(a) * (radius + 5),
+			cy + math.sin(a) * (radius + 5),
+			if i % 4 == 0 then 8 else 4,
+			2,
+			if i % 4 == 0 then gold else bronze,
+			1,
+			nil,
+			i * 11.25
+		)
+	end
+	for i = 1, 4 do
+		local x = if i % 2 == 1 then 245 else 795
+		local y = if i <= 2 then 214 else 408
+		quickSlot(i, x, y)
+	end
+	for _, it in s.items do
+		if it.p == "bag" then
+			local d = M.catalog[it.k]
+			chip(it, mid + it.x, cy + it.y, d.w - 2, d.h - 2)
+		elseif it.p == "L" or it.p == "R" then
+			chip(it, if it.p == "L" then 366 else 674, 559, 106, 88)
+		end
+	end
+	button("arrange", mid, 570, 152, "Auto-pack")
+end
+local function canPlace(it: any, t: any, x: number, y: number): boolean
+	if not t then
+		return false
+	end
+	local other = t.it
+	if other and other ~= it and other.k == it.k then
+		return other.n < M.catalog[it.k].max
+	end
+	if t.k == "bag" then
+		return M.fits(s, it, x - 520, y - cy)
+	end
+	if not tonumber(t.k) then
+		return false
+	end
+	if not other or other == it or it.p ~= "bag" then
+		return true
+	end
+	local reduced: any = { items = {} }
+	for _, entry in s.items do
+		if entry ~= it then
+			table.insert(reduced.items, entry)
+		end
+	end
+	return M.fits(reduced, other, it.x, it.y)
+end
+
 local function rebuild()
 	pendingDelete = nil
 	stage:ClearAllChildren()
@@ -261,88 +365,83 @@ local function rebuild()
 	if not V.open then
 		return
 	end
-	cx = if s.storage then 746 else 520
-	panel(cx, 484, "Backpack", "Carrying " .. M.count(s) .. " / " .. M.limit)
-	button("exit", cx + 199, 115, 44, "×")
-	local coins = rect(stage, cx + 95, 115, 126, 37, earth, 16)
-	rect(coins, 20, 18, 19, 19, gold, 10, rgb(255, 230, 149))
-	txt(coins, 75, 18, 90, tostring(s.coins), 18, gold)
-	zone("bag", cx, 286, 448, 224)
-	local bagIndex = 0
-	for i = 0, 5 do
-		rect(stage, cx - 148 + (i % 3) * 148, 229 + math.floor(i / 3) * 112, 136, 102, rgb(26, 38, 57), 16)
-	end
-	for _, it in s.items do
-		if it.p == "bag" or it.p == "L" or it.p == "R" then
-			chip(it, cx - 148 + (bagIndex % 3) * 148, 229 + math.floor(bagIndex / 3) * 112, 136, 102)
-			bagIndex += 1
+	if spatial() then
+		fieldPack()
+	else
+		cx = if s.storage then 746 else 520
+		panel(cx, 484, "Backpack", "Carrying " .. M.count(s) .. " / " .. M.limit)
+		if not s.storage then
+			local layout = rect(stage, cx + 130, 155, 174, 32, green, 12)
+			txt(layout, 87, 16, 170, "Pack layout  ›", 17, ink)
+			zone("layout", cx + 130, 155, 174, 32)
 		end
-	end
-	txt(stage, cx - 147, 425, 148, "Quick keys", 20, cream)
-	txt(stage, cx + 88, 425, 255, "Drag an item here", 16, gold)
-	for i = 1, 4 do
-		local x = cx + (i - 2.5) * 111
-		local k = tostring(i)
-		local it = M.at(s, k)
-		if it then
-			chip(it, x, 503, 100, 98)
-		else
-			rect(stage, x, 503, 100, 98, rgb(26, 38, 57), 16, bronze)
-			txt(stage, x, 503, 70, "+", 32, bronze)
-			zone(k, x, 503, 100, 98)
-		end
-		local badge = rect(stage, x - 36, 464, 29, 29, gold, 10)
-		txt(badge, 14, 14, 29, k, 18, ink)
-		local hand = rect(stage, x, 582, 100, 36, earth, 12)
-		txt(hand, 50, 18, 100, if s.bind[i] == "L" then "Left" else "Right", 16, cream)
-		zone("bind", x, 582, 100, 36, nil, i)
-	end
-	if s.storage then
-		local count, inbox = 0, 0
-		for _, it in s.items do
-			if it.p == "store" then
-				count += 1
-			elseif it.p == "inbox" then
-				inbox += 1
-			end
-		end
-		if inbox == 0 then
-			inboxTab = false
-		end
-		local pages = math.max(1, math.ceil((if inboxTab then inbox else count) / 9))
-		page = math.clamp(page, 0, pages - 1)
-		panel(
-			264,
-			424,
-			if inboxTab then "Inbox" else "Storage",
-			if inboxTab then "Make room in storage" else count .. " / " .. (s.capacity or 40) .. " items"
-		)
-		zone(if inboxTab then "inbox" else "store", 264, 349, 424, 550)
-		if pages > 1 then
-			txt(stage, 373, 115, 64, (page + 1) .. " / " .. pages, 16, cream)
-			if page > 0 then
-				button("prev", 311, 115, 42, "<")
-			end
-			if page + 1 < pages then
-				button("next", 435, 115, 42, ">")
-			end
-		end
-		local index = -page * 9
-		for i = 0, 8 do
-			rect(stage, 134 + (i % 3) * 130, 229 + math.floor(i / 3) * 119, 119, 102, rgb(26, 38, 57), 16)
+		button("exit", cx + 199, 115, 44, "×")
+		local coins = rect(stage, cx + 95, 115, 126, 37, earth, 16)
+		rect(coins, 20, 18, 19, 19, gold, 10, rgb(255, 230, 149))
+		txt(coins, 75, 18, 90, tostring(s.coins), 18, gold)
+		zone("bag", cx, 286, 448, 224)
+		local bagIndex = 0
+		for i = 0, 5 do
+			rect(stage, cx - 148 + (i % 3) * 148, 229 + math.floor(i / 3) * 112, 136, 102, rgb(26, 38, 57), 16)
 		end
 		for _, it in s.items do
-			if it.p == (if inboxTab then "inbox" else "store") then
-				if index >= 0 and index < 9 then
-					chip(it, 134 + (index % 3) * 130, 229 + math.floor(index / 3) * 119, 119, 102)
+			if it.p == "bag" or it.p == "L" or it.p == "R" then
+				chip(it, cx - 148 + (bagIndex % 3) * 148, 229 + math.floor(bagIndex / 3) * 112, 136, 102)
+				bagIndex += 1
+			end
+		end
+		txt(stage, cx - 147, 425, 148, "Quick keys", 20, cream)
+		txt(stage, cx + 88, 425, 255, "Drag an item here", 16, gold)
+		for i = 1, 4 do
+			quickSlot(i, cx + (i - 2.5) * 111, 503)
+		end
+		if s.storage then
+			local count, inbox = 0, 0
+			for _, it in s.items do
+				if it.p == "store" then
+					count += 1
+				elseif it.p == "inbox" then
+					inbox += 1
 				end
-				index += 1
 			end
-		end
-		if inbox > 0 then
-			button("queue", 264, 576, 260, if inboxTab then "Back to storage" else "Inbox (" .. inbox .. ")")
-		else
-			txt(stage, 264, 575, 395, "Items here stay safe", 18, green)
+			if inbox == 0 then
+				inboxTab = false
+			end
+			local pages = math.max(1, math.ceil((if inboxTab then inbox else count) / 9))
+			page = math.clamp(page, 0, pages - 1)
+			panel(
+				264,
+				424,
+				if inboxTab then "Inbox" else "Storage",
+				if inboxTab then "Make room in storage" else count .. " / " .. (s.capacity or 40) .. " items"
+			)
+			zone(if inboxTab then "inbox" else "store", 264, 349, 424, 550)
+			if pages > 1 then
+				txt(stage, 373, 115, 64, (page + 1) .. " / " .. pages, 16, cream)
+				if page > 0 then
+					button("prev", 311, 115, 42, "<")
+				end
+				if page + 1 < pages then
+					button("next", 435, 115, 42, ">")
+				end
+			end
+			local index = -page * 9
+			for i = 0, 8 do
+				rect(stage, 134 + (i % 3) * 130, 229 + math.floor(i / 3) * 119, 119, 102, rgb(26, 38, 57), 16)
+			end
+			for _, it in s.items do
+				if it.p == (if inboxTab then "inbox" else "store") then
+					if index >= 0 and index < 9 then
+						chip(it, 134 + (index % 3) * 130, 229 + math.floor(index / 3) * 119, 119, 102)
+					end
+					index += 1
+				end
+			end
+			if inbox > 0 then
+				button("queue", 264, 576, 260, if inboxTab then "Back to storage" else "Inbox (" .. inbox .. ")")
+			else
+				txt(stage, 264, 575, 395, "Items here stay safe", 18, green)
+			end
 		end
 	end
 	local tip = rect(stage, 520, 662, if s.storage then 700 else 504, 44, ink, 20)
@@ -354,7 +453,7 @@ end
 local function resize()
 	local v = workspace.CurrentCamera.ViewportSize
 	hubScale.Scale = math.min(1, v.X / 700)
-	scale = math.min(v.X / (if s and s.storage then 1050 else 560), v.Y / 710, 1.35)
+	scale = math.min(v.X / (if spatial() then 760 elseif s and s.storage then 1050 else 560), v.Y / 710, 1.35)
 	local u = stage:FindFirstChildOfClass("UIScale")
 	if u then
 		u.Scale = scale
@@ -369,6 +468,7 @@ local function toggle(value: boolean)
 			starterGui:SetCoreGuiEnabled(Enum.CoreGuiType.Chat, true)
 		end
 	end
+	packing = false
 	V.open = value
 	game:GetService("ProximityPromptService").Enabled = not value and not player:GetAttribute("RunModal")
 	dragging = nil
@@ -391,7 +491,16 @@ V.toggle = toggle
 function V.held(side: string): any
 	return s and M.at(s, side)
 end
-local function move(it: any, t: any)
+local function move(it: any, t: any, px: number, py: number)
+	if spatial() then
+		if canPlace(it, t, px, py) then
+			send("move", it.id, t.k, px - 520, py - cy)
+		else
+			note = "No room here"
+			untilTime = os.clock() + 1
+		end
+		return
+	end
 	if t.k == "bag" then
 		if it.p == "store" then
 			send("transfer", it.id)
@@ -443,7 +552,7 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 						send("move", drag.it.id, side, 0, 0)
 					end
 				else
-					move(drag.it, t)
+					move(drag.it, t, x, y)
 				end
 			end
 		end
@@ -471,6 +580,14 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 	untilTime = 0
 	if t.k == "exit" then
 		toggle(false)
+	elseif t.k == "layout" and not s.run and not s.storage then
+		dragging = nil
+		packing = not packing
+		resize()
+		rebuild()
+	elseif t.k == "arrange" then
+		dragging = nil
+		send("arrange")
 	elseif t.k == "queue" then
 		inboxTab = not inboxTab
 		page = 0
@@ -486,8 +603,8 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 		return true
 	elseif s.storage and t.it and (UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)) then
 		send("transfer", t.it.id)
-	elseif not t.it and held then
-		move(held, t)
+	elseif held and (not t.it or (spatial() and t.k == "bag" and held.k == t.it.k)) then
+		move(held, t, x, y)
 	elseif t.it then
 		dragging = { side = side, it = t.it, start = Vector2.new(x, y) }
 	end
@@ -498,12 +615,17 @@ local function preview()
 		return
 	end
 	local t, x, y = hit()
-	local msg = if s.storage
-		then "Click to move between backpack and storage"
+	local msg = if spatial()
+		then (if s.run then "Green = safe  •  Gold = partly safe" else "Drag items inside the circle")
+		elseif s.storage then "Click to move between backpack and storage"
 		else "Click to hold  •  Right-click for your right hand"
 	if t then
 		if t.k == "bind" then
 			msg = "Click to switch hands"
+		elseif t.k == "layout" then
+			msg = if spatial() then "Back to backpack" else "Arrange items for an expedition"
+		elseif t.k == "arrange" then
+			msg = "Fit items together automatically"
 		elseif t.k == "exit" then
 			msg = "Close backpack"
 		elseif t.k == "inbox" then
@@ -513,6 +635,9 @@ local function preview()
 			msg = if s.storage
 				then (if t.k == "store" then "Click to take " else "Click to store ") .. item.name
 				elseif t.k == "equipped" then "Click to put away " .. item.name
+				elseif spatial() then item.name .. (if s.run and t.it.safe > 0
+					then "  •  " .. t.it.safe .. " protected"
+					else "  •  Drag to move")
 				else item.desc .. "  •  Click to hold"
 		elseif tonumber(t.k) then
 			msg = "Drag an item here, then press " .. t.k .. " to hold it"
@@ -521,24 +646,39 @@ local function preview()
 	if ghost then
 		ghost.Visible = false
 	end
-	if dragging and (dragging.start - Vector2.new(x, y)).Magnitude >= 6 then
-		local it = dragging.it
+	local active = dragging and (dragging.start - Vector2.new(x, y)).Magnitude >= 6
+	local heldPreview: any = nil
+	if spatial() and not dragging and t and t.k == "bag" and not t.it then
+		local l, r = V.held("L"), V.held("R")
+		if not (l and r) then
+			heldPreview = l or r
+		end
+	end
+	if active or heldPreview then
+		local it = heldPreview or dragging.it
 		if not ghost or ghost.Name ~= tostring(it.id) then
 			if ghost then
 				ghost:Destroy()
 			end
-			local g = rect(stage, x, y, 76, 76, green, 15)
+			local d = M.catalog[it.k]
+			local w, h = if spatial() then d.w else 76, if spatial() then d.h else 76
+			local g = rect(stage, x, y, w, h, green, 12)
 			g.BackgroundTransparency = 0.25
 			g.Name = tostring(it.id)
-			icon(g, it, 38, 38, 0.9)
+			icon(g, it, w / 2, h / 2, math.min(w, h) / 82)
 			ghost = g
 		end
 		local g = ghost :: Frame
 		g.Visible = true
 		g.Position = xy(x, y)
-		local target = t and (t.k == "bag" or t.k == "store" or tonumber(t.k))
+		local target = if spatial()
+			then canPlace(it, t, x, y)
+			else t and (t.k == "bag" or t.k == "store" or tonumber(t.k))
 		g.BackgroundColor3 = if target then green else red
-		msg = if target then "Release to move" else "Release to cancel"
+		msg = if heldPreview
+			then (if target then (if it.p == "L" then "Click to place" else "Right-click to place") else "No room here")
+			elseif target then "Release to move"
+			else "Release to cancel"
 	end
 	hint.Text = if os.clock() < untilTime then note else msg
 end
@@ -617,6 +757,7 @@ function V.start(h: any, travel: (Vector3) -> ())
 			return
 		end
 		s = data
+		resize()
 		player:SetAttribute("RunZone", s.zone)
 		journey.update(s, effect, msg)
 		game:GetService("ProximityPromptService").Enabled = not V.open and not player:GetAttribute("RunModal")

@@ -1,3 +1,5 @@
+2026-12-20 · FIELD-BAG. Restored circular expedition packing and added optional layout editing in the hub.
+
 2026-12-20 · HAVEN-UI. English backpack grid, one-click transfers, labeled quick keys and delete confirmation.
 
 2026-12-20 · HAVEN-01. [Highland Haven](Haven.md) replaces the expedition prototype with an English hub, smoother movement, Blender geometry and backpack management.

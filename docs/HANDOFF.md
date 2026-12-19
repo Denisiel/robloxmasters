@@ -1,5 +1,7 @@
 # Handoff
 
+FIELD-BAG · Denisiel reviews feature/fieldbag-Denisiel over feature/simpleui-Denisiel. Use Tab → Pack layout. Verify full transitions when expeditions return.
+
 HAVEN-UI · Denisiel reviews feature/simpleui-Denisiel over feature/haven-Denisiel. [Desktop controls](Haven.md). Check first-time understanding with new players.
 
 HAVEN-01 · Denisiel reviews [Highland Haven](Haven.md) on feature/haven-Denisiel. This hub-only build supersedes the older run and portal notes below. Remaining QA covers multi-client trading and isolated cloud saves.

@@ -10,6 +10,12 @@ The place starts in a single hub. Expedition maps, enemies and the old test stan
 - Drag items to Quick keys. Click Left or Right under a key to switch its hand. Press 1–4 to swap the item with the one held in that hand. Drag back to the grid to unassign. The grid automatically lays out carried items.
 - T opens trade and P opens party.
 
+## Expedition backpack
+
+Open Tab → Pack layout to arrange the same inventory before departure. Grid returns to the hub view. Drag inside the ring or use Auto-pack. Each item's full footprint must fit. Quick keys sit on the sides. The hub grid hides the saved coordinates.
+
+A run snapshot automatically selects the ring. Green outlines indicate fully protected items and gold labels show the protected fraction. Storage keeps its grid. The run snapshot was simulated in Studio. Expedition entry remains disabled.
+
 ## Assets
 
 The local Haven-Art.blend scene is the source for 114 components. Haven-Art.py exports the Blender transforms, dimensions and colors. ImportedArt in Server reconstructs them as native parts. The interface reuses the resulting geometry. Other scenery still uses procedural placeholders.
