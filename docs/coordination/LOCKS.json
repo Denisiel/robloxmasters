@@ -13,33 +13,5 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
-  },
-  {
-    "id": "ad5bec45-ecb2-472b-8dc5-bb2bdd3df7ce",
-    "owner": "Denisiel",
-    "task": "HAVEN-01",
-    "branch": "feature/haven-Denisiel",
-    "paths": [
-      "src/Server",
-      "src/Client",
-      "src/First",
-      "tests",
-      "docs/HANDOFF.md",
-      "docs/CHANGELOG.md",
-      "docs/Haven.md",
-      "world/Haven"
-    ],
-    "systems": [
-      "hub",
-      "inventory",
-      "inventory-ui",
-      "climb-hands",
-      "startup",
-      "movement",
-      "economy"
-    ],
-    "reason": "Hub only redesign, inventory and movement; no expedition.",
-    "created": "2026-12-19T22:18:52.849998+00:00",
-    "updated": "2026-12-19T22:18:52.849998+00:00"
   }
 ]
