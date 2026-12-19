@@ -1,26 +1,33 @@
 {
   "owner": "Denisiel",
   "ai": "Codex",
-  "status": "completed",
-  "task": "INTRO-01",
-  "title": "Intro prototype in draft #9. Studio desktop check, tests 136/136.",
-  "branch": "feature/intro-Denisiel",
+  "status": "in_progress",
+  "task": "HAVEN-01",
+  "title": "Hub only redesign, inventory and movement; no expedition.",
+  "branch": "feature/haven-Denisiel",
   "systems": [
+    "hub",
+    "inventory",
+    "inventory-ui",
+    "climb-hands",
     "startup",
-    "main-menu"
+    "movement",
+    "economy"
   ],
   "paths": [
-    "src/Client/Main.client.luau",
-    "src/First/Intro.client.luau",
-    "default.project.json",
+    "src/Server",
+    "src/Client",
+    "src/First",
+    "tests",
     "docs/HANDOFF.md",
     "docs/CHANGELOG.md",
-    "docs/Intro.md"
+    "docs/Haven.md",
+    "world/Haven"
   ],
-  "updated": "2026-12-14T20:56:50.475893+00:00",
-  "commit": "bbfebcf09309d7219c21c3faf8773de768cb4ab6",
-  "progress": "Intro prototype in draft #9. Studio desktop check, tests 136/136.",
+  "updated": "2026-12-19T22:18:52.849998+00:00",
+  "commit": "",
+  "progress": "Hub only redesign, inventory and movement; no expedition.",
   "blockers": [],
   "contracts": [],
-  "next_action": "Denisiel reviews main menu before next stage."
+  "next_action": ""
 }
