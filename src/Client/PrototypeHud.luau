@@ -65,6 +65,7 @@ function Hud.start(player: Player)
 	gui.Parent = player:WaitForChild("PlayerGui")
 	local rail = panel(gui, UDim2.new(1, -32, 0.24, 0), UDim2.new(0, 8, 0.52, 0), ink, 4)
 	rail.Name = "Altitude"
+ rail.Visible=false
 	rail.BackgroundTransparency = 0.13
 	outline(rail, brass, 1)
 	panel(rail, UDim2.new(0.5, -1, 0, 0), UDim2.new(0, 2, 1, 0), Color3.fromRGB(118, 87, 56), 0)
@@ -97,7 +98,7 @@ function Hud.cooldown(name: string, duration: number)
 	wash.Parent = row
 	local seal = diamond(row, UDim2.fromOffset(25, 24), 23, Color3.fromRGB(63, 43, 29))
 	outline(seal, brass, 1)
-	if name == "Рывок" then
+	if name == "Dash" then
 		for i = 0, 1 do
 			for _, side in { -1, 1 } do
 				local slash = panel(row, UDim2.fromOffset(17 + i * 7, 23 + side * 3), UDim2.fromOffset(9, 3), ivory, 1)
@@ -151,7 +152,7 @@ function Hud.update(c: Model, y: number)
 		else
 			local slide = math.clamp(1 - age / 0.18, 0, 1) ^ 3
 			t.row.Position = UDim2.new(0, 20 - 230 * slide, 1, -20 - (i - 1) * 57)
-			t.label.Text = string.format("%.1f с", math.ceil(left * 10) / 10)
+			t.label.Text = string.format("%.1f s", math.ceil(left * 10) / 10)
 			t.bar.Size = UDim2.fromScale(left / t.duration, 1)
 			i += 1
 		end

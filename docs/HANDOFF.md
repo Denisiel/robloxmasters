@@ -1,5 +1,7 @@
 # Handoff
 
+HAVEN-01 · Denisiel reviews [Highland Haven](Haven.md) on feature/haven-Denisiel. This hub-only build supersedes the older run and portal notes below. Remaining QA covers multi-client trading and isolated cloud saves.
+
 INTRO-01 · Denisiel проверяет [первый вход](Intro.md) поверх #8. Следующий этап ждёт оценки меню.
 
 EXP-P2-P4 · Denisiel проверяет feature/runrules-Denisiel поверх inventory, затем feature/expedition-Denisiel. [Сценарии и ограничения](Expedition.md). Следующая проверка требует нескольких клиентов Studio. Данные тестовые, в пределах одного сервера.

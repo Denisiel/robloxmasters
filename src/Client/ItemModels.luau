@@ -190,7 +190,7 @@ local function make(k: string): Model
 		if ok and result then
 			return result
 		end
-		warn("Не удалось загрузить модель предмета " .. k)
+		warn("Could not load item " .. k)
 	end
 	return build(k)
 end

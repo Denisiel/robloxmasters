@@ -96,6 +96,7 @@ local function ring(p: Instance, x: number, y: number, d: number, col: Color3, t
 	(c:FindFirstChildOfClass("UIStroke") :: UIStroke).Thickness = th
 	return c
 end
+local English = require(script.Parent.English)
 local Models = require(script.Parent:WaitForChild("ItemModels"))
 local function icon(p: Instance, it: any, x: number, y: number, z: number): ViewportFrame
 	local view = Models.draw(p, it.k, x, y, z)
@@ -120,7 +121,11 @@ local function requestHub(op: string)
 			return
 		end
 	end
-	send(op)
+	if op == "pack" then
+		V.toggle(true)
+	else
+		send(op)
+	end
 end
 local function hubButton(op: string, key: string, title: string, x: number, w: number, primary: boolean)
 	local btn = Instance.new("TextButton")
@@ -249,13 +254,15 @@ local function rebuild()
 		rect(stage, cx + sign * 135, 64, 100, 1, bronze)
 		rect(stage, cx + sign * 83, 64, 6, 6, gold, 1, nil, 45)
 	end
-	txt(stage, cx, 64, 180, "РЮКЗАК", 26, cream)
+	txt(stage, cx, 64, 180, "BACKPACK", 26, cream)
 	txt(
 		stage,
 		cx,
 		96,
 		460,
-		if s.run then "ВЫЛАЗКА    /    Зелёный контур — защита" else "ПОДГОТОВКА",
+		if s.run
+			then "RUN    /    Green means protected"
+			else ("SLOTS  " .. M.count(s) .. " / " .. M.limit .. "     ◆     " .. s.coins .. " COINS"),
 		13,
 		gold
 	)
@@ -274,7 +281,7 @@ local function rebuild()
 		local badge = rect(stage, x - 32, y - 34, 26, 26, earth, 7, gold)
 		txt(badge, 13, 13, 24, k, 15, cream)
 		local bind = rect(stage, x, y + 51, 65, 21, ink, 5, bronze)
-		txt(bind, 32, 10, 62, if s.bind[i] == "L" then "ЛКМ" else "ПКМ", 12, gold)
+		txt(bind, 32, 10, 62, if s.bind[i] == "L" then "LMB" else "RMB", 12, gold)
 		zone("bind", x, y + 51, 65, 22, nil, i)
 	end
 	local index = 0
@@ -298,7 +305,7 @@ local function rebuild()
 			202,
 			148,
 			220,
-			(if inboxTab then "ОЧЕРЕДЬ  " else "ХРАНИЛИЩЕ  ") .. (page + 1) .. "/" .. pages,
+			(if inboxTab then "INBOX  " else "STORAGE  ") .. (page + 1) .. "/" .. pages,
 			18,
 			cream
 		)
@@ -308,22 +315,14 @@ local function rebuild()
 			181,
 			320,
 			if inbox > 0
-				then (if inboxTab
-					then "Перенос при освобождении места"
-					else "Занято " .. count .. " / 40")
-				else "Перетащи вещи в рюкзак и обратно",
+				then (if inboxTab then "Moves when space opens up" else "Used " .. count .. " / 40")
+				else "Drag items between storage and bag",
 			13,
 			gold
 		)
 		zone(if inboxTab then "inbox" else "store", 202, 337, 344, 456)
 		if inbox > 0 then
-			button(
-				"queue",
-				202,
-				536,
-				205,
-				if inboxTab then "К хранилищу" else "Очередь  ·  " .. inbox
-			)
+			button("queue", 202, 536, 205, if inboxTab then "Back to storage" else "Inbox  ·  " .. inbox)
 		end
 		if page > 0 then
 			button("prev", 63, 148, 38, "‹")
@@ -349,6 +348,15 @@ local function rebuild()
 			index += 1
 		end
 	end
+	for _, side in { "L", "R" } do
+		local equipped = M.at(s, side)
+		if equipped then
+			local x = cx + (if side == "L" then -132 else 132)
+			chip(equipped, x, 565, 52, 52)
+			zone("equipped", x, 565, 52, 52, equipped)
+		end
+	end
+	button("arrange", cx, 565, 174, "Auto-pack")
 	button("exit", 985, 54, 38, "×")
 	hint = txt(stage, 520, 612, 1010, "", 16, cream)
 end
@@ -388,11 +396,15 @@ local function toggle(value: boolean)
 	resize()
 	rebuild()
 end
+V.toggle = toggle
 function V.held(side: string): any
 	return s and M.at(s, side)
 end
 local function move(it: any, t: any, x: number, y: number)
 	if not t then
+		return
+	end
+	if t.k ~= "bag" and t.k ~= "store" and not tonumber(t.k) then
 		return
 	end
 	send("move", it.id, t.k, x - cx, y - cy)
@@ -437,6 +449,8 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 	end
 	if t.k == "exit" then
 		toggle(false)
+	elseif t.k == "arrange" then
+		send("arrange")
 	elseif t.k == "queue" then
 		inboxTab = not inboxTab
 		page = 0
@@ -450,14 +464,14 @@ function V.input(side: string, state: Enum.UserInputState): boolean
 		send("bind", t.i)
 	elseif hands[side].state == "Gripping" or dragging then
 		return true
+	elseif s.storage and t.it and (UIS:IsKeyDown(Enum.KeyCode.LeftShift) or UIS:IsKeyDown(Enum.KeyCode.RightShift)) then
+		send("transfer", t.it.id)
+	elseif t.k == "equipped" then
+		send("stow", t.it.id)
 	elseif held then
 		move(held, t, x, y)
 	elseif t.it then
-		if s.storage then
-			dragging = { side = side, it = t.it, start = Vector2.new(x, y) }
-		else
-			send("move", t.it.id, side, 0, 0)
-		end
+		dragging = { side = side, it = t.it, start = Vector2.new(x, y) }
 	end
 	return true
 end
@@ -469,26 +483,30 @@ local function preview()
 	local it = if dragging then dragging.it else V.held(previewSide) or V.held("L") or V.held("R")
 	local hovered = t and t.it
 	local msg = if s.storage
-		then "Перетащи предмет или нажми ЛКМ / ПКМ"
-		else "ЛКМ / ПКМ   ·   взять или положить      1–4   ·   быстрый слот      Tab   ·   закрыть"
+		then "Shift + click   ·   quick transfer      LMB / RMB   ·   equip"
+		else "LMB / RMB   ·   pick up or place      1–4   ·   quick slot      Tab   ·   close"
 	if hovered then
 		local d = M.catalog[hovered.k]
 		msg = d.name .. "   ·   " .. d.desc
+		if hovered.p == "L" or hovered.p == "R" then
+			msg ..= "   ·   Click to stow"
+		end
+		if s.storage and hovered.p ~= "inbox" then
+			msg ..= "    Shift + click — transfer"
+		end
 		if hovered.k == "relic" then
 			msg ..= " · " .. require(game.ReplicatedStorage.Shared.RunRules).names[hovered.origin or 1]
 		end
 		if hovered.safe > 0 then
-			msg ..= "   ·   Защищено " .. hovered.safe
+			msg ..= "   ·   Protected " .. hovered.safe
 		end
 		if hovered.p == "inbox" then
-			msg ..= "   ·   " .. math.max(0, math.ceil((hovered.expires - workspace:GetServerTimeNow()) / 60)) .. " мин    Del — удалить"
+			msg ..= "   ·   " .. math.max(0, math.ceil((hovered.expires - workspace:GetServerTimeNow()) / 60)) .. " min    Del — delete"
 		elseif hovered.p ~= "store" then
-			msg ..= if s.run
-				then "    G — выбросить   Del — удалить"
-				else "    Del — удалить"
+			msg ..= if s.run then "    G — drop   Del — delete" else "    Del — delete"
 		end
 	elseif t and t.k == "bind" then
-		msg = "Нажми, чтобы сменить руку быстрого слота"
+		msg = "Click to change the assigned hand"
 	end
 	hint.Text = if os.clock() < untilTime then note else msg
 	if ghost then
@@ -512,10 +530,20 @@ local function preview()
 	g.Visible = true
 	g.Position = xy(x, y)
 	local canMerge = hovered and hovered ~= it and hovered.k == it.k and hovered.n < d.max
+	local swap = tonumber(t.k) and hovered and hovered ~= it and hovered.k ~= it.k
+	if swap and it.p == "bag" then
+		local reduced = { items = {} }
+		for _, entry in s.items do
+			if entry ~= it then
+				table.insert(reduced.items, entry)
+			end
+		end
+		swap = M.fits(reduced, hovered, it.x, it.y)
+	end
 	local valid = if t.k == "bag"
 		then M.fits(s, it, x - cx, y - cy) or canMerge
-		else t.k == "store" or (tonumber(t.k) and (not hovered or canMerge))
-	if it.p == "store" and t.k ~= "store" and M.count(s) >= M.limit and not canMerge then
+		else t.k == "store" or (tonumber(t.k) and (not hovered or canMerge or swap))
+	if it.p == "store" and t.k ~= "store" and M.count(s) >= M.limit and not canMerge and not swap then
 		valid = false
 	end
 	g.BackgroundColor3 = if valid then green else red
@@ -531,8 +559,8 @@ function V.start(h: any, travel: (Vector3) -> ())
 		local anchor = Instance.new("Attachment", chest)
 		anchor.Position = Vector3.new(0, 2.3, 0)
 		local prompt = Instance.new("ProximityPrompt")
-		prompt.ActionText = "Открыть"
-		prompt.ObjectText = "Хранилище"
+		prompt.ActionText = "Open"
+		prompt.ObjectText = "Storage"
 		prompt.MaxActivationDistance = 6.5
 		prompt.Parent = anchor
 		prompt.Triggered:Connect(function()
@@ -566,8 +594,10 @@ function V.start(h: any, travel: (Vector3) -> ())
 	hub.Visible = false
 	hubScale = Instance.new("UIScale")
 	hubScale.Parent = hub
-	hubButton("start", "V", "НАЧАТЬ ВЫЛАЗКУ", 0, 200, true)
-	hubButton("storage", "H", "ХРАНИЛИЩЕ", 210, 171, false)
+	hubButton("pack", "Tab", "BACKPACK", 0, 200, true)
+	hubButton("storage", "H", "STORAGE", 210, 171, false)
+	local shortcuts = txt(hub, 190, 58, 385, "Ctrl  ·  cursor      T  ·  trade      P  ·  party", 13, cream)
+	shortcuts.TextStrokeTransparency = 0.25
 	local shade = rect(gui, 0, 0, 1, 1, ink)
 	shade.AnchorPoint = Vector2.zero
 	shade.Size = UDim2.fromScale(1, 1)
@@ -587,6 +617,7 @@ function V.start(h: any, travel: (Vector3) -> ())
 	resize()
 	workspace.CurrentCamera:GetPropertyChangedSignal("ViewportSize"):Connect(resize)
 	remote.OnClientEvent:Connect(function(data, msg, effect)
+		msg = English(msg)
 		if (effect == "boss" or effect == "rare") and s and s.rev == data.rev then
 			journey.update(data, effect, msg)
 			return
@@ -655,19 +686,6 @@ function V.start(h: any, travel: (Vector3) -> ())
 		if player:GetAttribute("RunModal") then
 			return
 		end
-		if not processed and s and s.run and not V.open and input.KeyCode == Enum.KeyCode.F then
-			send("cast", workspace.CurrentCamera.CFrame.LookVector)
-		end
-		if
-			input.KeyCode == Enum.KeyCode.E
-			and s
-			and s.run
-			and not V.open
-			and not UIS:GetFocusedTextBox()
-			and (hands.L.state == "Gripping" or hands.R.state == "Gripping")
-		then
-			send("gate")
-		end
 		if not processed and hub.Visible then
 			if input.KeyCode == Enum.KeyCode.P then
 				send("party")
@@ -675,8 +693,6 @@ function V.start(h: any, travel: (Vector3) -> ())
 				send("social")
 			elseif input.KeyCode == Enum.KeyCode.H then
 				requestHub("storage")
-			elseif input.KeyCode == Enum.KeyCode.V then
-				requestHub("start")
 			end
 		end
 		if processed or not V.open or not s or dragging then

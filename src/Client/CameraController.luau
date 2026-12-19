@@ -89,7 +89,7 @@ local function step(dt: number): ()
 	local age = os.clock() - dashStart
 	local strength = if age < settings.dashEffectDuration then (1 - age / settings.dashEffectDuration)^2 else 0
 	if dashStart > -math.huge then
-		camera.FieldOfView = baseFov + settings.dashFovBoost * strength
+
 		if strength == 0 then dashStart = -math.huge end
 	end
 	for i, line in dashLines do
@@ -139,7 +139,8 @@ local function step(dt: number): ()
 		local target = Vector2.new(x,y)*motionWeight
 		handOffsets[side] = handOffsets[side]:Lerp(target, follow)
 	end
-	local cameraWeight = if moving then runWeight else 0
+	local cameraWeight = runWeight*motionWeight
+ camera.FieldOfView=baseFov+4*cameraWeight+settings.dashFovBoost*strength
 	local bobY = math.sin(motionPhase*2) * settings.runCameraBob * cameraWeight
 	local roll = math.rad(settings.runCameraRoll) * math.sin(motionPhase) * cameraWeight
 	local rotation = CFrame.Angles(0, yaw, 0) * CFrame.Angles(pitch, 0, roll)
@@ -194,7 +195,7 @@ function CameraController.aimRay(): (Vector3, Vector3)
 end
 
 function CameraController.dashEffect(): ()
- if dashStart == -math.huge then baseFov = workspace.CurrentCamera.FieldOfView end
+
  dashStart = os.clock()
 end
 function CameraController.clearDashEffect(): ()

@@ -121,14 +121,14 @@ local function shop(s: any, msg: string?)
 	local data = s.shop
 	local k = data.kind
 	local titles = {
-		sell = "СКУПЩИК",
-		identify = "ЗНАТОК",
-		list = "ОБМЕН",
-		party = "ГРУППА",
-		join = "ПРИГЛАШЕНИЕ В ГРУППУ",
-		invite = "ЗАЯВКА НА ОБМЕН",
-		sent = "ОЖИДАНИЕ",
-		trade = "ОБМЕН",
+		sell = "MERCHANT",
+		identify = "APPRAISER",
+		list = "TRADE",
+		party = "PARTY",
+		join = "PARTY INVITE",
+		invite = "TRADE REQUEST",
+		sent = "WAITING",
+		trade = "TRADE",
 	}
 	row(modal, 12, (titles :: any)[k], 21)
 	row(
@@ -136,10 +136,10 @@ local function shop(s: any, msg: string?)
 		49,
 		msg
 			or (
-				(data.name or (if k == "party" or k == "list" then "Игроки хаба" else "Хранилище"))
+				(data.name or (if k == "party" or k == "list" then "Players in the hub" else "Storage"))
 				.. "   ◆   "
 				.. s.coins
-				.. " мон."
+				.. " coins"
 			),
 		14
 	)
@@ -163,7 +163,7 @@ local function shop(s: any, msg: string?)
 	local confirm: any
 	local coinsInput: TextBox? = nil
 	if k == "party" and data.partner then
-		line(data.partner .. "  ·  Выйти из группы", function()
+		line(data.partner .. "  ·  Leave party", function()
 			send("unpair")
 		end)
 	elseif k == "list" or k == "party" then
@@ -173,15 +173,15 @@ local function shop(s: any, msg: string?)
 			end)
 		end
 		if y == 0 then
-			line("В хабе нет свободных игроков")
+			line("No available players")
 		end
 	elseif k == "trade" then
-		line(data.name .. "   ·   " .. data.payment .. " мон.   " .. (if data.confirmed then "✓" else "…"))
+		line(data.name .. "   ·   " .. data.payment .. " coins   " .. (if data.confirmed then "✓" else "…"))
 		for _, it in data.theirs do
 			line(name(it) .. "  ×" .. it.n, nil, it)
 		end
-		line("Твоё предложение  ·  нажми для добавления")
-		local edit = row(list, y, "Монеты", 14)
+		line("Your offer  ·  Click to add")
+		local edit = row(list, y, "Coins", 14)
 		edit.Position = UDim2.fromOffset(22, y)
 		edit.Size = UDim2.fromOffset(90, 34)
 		local field = Instance.new("TextBox")
@@ -210,7 +210,7 @@ local function shop(s: any, msg: string?)
 				apply()
 			end
 		end)
-		local set = row(list, y, "Указать", 14, apply)
+		local set = row(list, y, "Set", 14, apply)
 		set.Position = UDim2.fromOffset(266, y)
 		set.Size = UDim2.fromOffset(134, 34)
 		y += 40
@@ -253,8 +253,8 @@ local function shop(s: any, msg: string?)
 		if y == 0 then
 			line(
 				if k == "identify"
-					then "Нет неопознанных находок"
-					else "Хранилище пусто"
+					then "No unidentified items"
+					else "Storage is empty"
 			)
 		end
 	end
@@ -266,15 +266,15 @@ local function shop(s: any, msg: string?)
 			end
 		end)
 	elseif k == "trade" or k == "invite" or k == "join" then
-		row(modal, 324, if data.accepted then "ПОДТВЕРЖДЕНО" else "ПРИНЯТЬ", 16, function()
+		row(modal, 324, if data.accepted then "CONFIRMED" else "ACCEPT", 16, function()
 			if coinsInput and tonumber(coinsInput.Text) ~= data.coins then
-				V.toast("Сначала укажи сумму", 2)
+				V.toast("Set an amount first", 2)
 				return
 			end
 			send("accept")
 		end)
 	end
-	row(modal, 371, "ЗАКРЫТЬ", 15, function()
+	row(modal, 371, "CLOSE", 15, function()
 		send("leave")
 	end)
 end
@@ -287,13 +287,13 @@ function V.update(s: any, effect: string?, msg: string?)
 	buddy = s.partner
 	rare.Visible = s.run and s.rare ~= nil
 	if rare.Visible then
-		rare.Text = "Реликвия  ·  " .. R.names[s.rare]
+		rare.Text = "Relic  ·  " .. R.names[s.rare]
 	end
 	if effect == "rare" then
 		return
 	end
 	if effect == "boss" and msg then
-		local label, seconds = string.match(msg, "^(.*)  ·  (%d+) с$")
+		local label, seconds = string.match(msg, "^(.*)  ·  (%d+) s$")
 		local token = {}
 		V.alert = token
 		task.spawn(function()
@@ -302,7 +302,7 @@ function V.update(s: any, effect: string?, msg: string?)
 					return
 				end
 				notice.Visible = true
-				notice.Text = (label or "") .. "   ·   " .. i .. " с"
+				notice.Text = (label or "") .. "   ·   " .. i .. " s"
 				task.wait(1)
 			end
 			if V.alert == token then
@@ -317,7 +317,7 @@ function V.update(s: any, effect: string?, msg: string?)
 	if effect == "start" or effect == "transition" then
 		V.toast(R.names[s.zone], 2.5)
 	elseif effect == "death" then
-		V.toast(msg or "Вылазка окончена", 5)
+		V.toast(msg or "Run over", 5)
 	elseif msg and not player:GetAttribute("BagOpen") then
 		V.toast(msg, 2)
 	end
@@ -348,12 +348,12 @@ function V.update(s: any, effect: string?, msg: string?)
 		shop(s, msg)
 		return
 	end
-	row(modal, 18, if stat then "ВЫЛАЗКА ЗАВЕРШЕНА" else "CTRL  ·  ВЫБЕРИ ПРЕДМЕТ", 21)
+	row(modal, 18, if stat then "RUN COMPLETE" else "CTRL  ·  CHOOSE AN ITEM", 21)
 	if stat then
-		row(modal, 60, R.names[stat.zone] .. "   ◆   " .. math.floor(stat.height * R.meters) .. " м", 17)
-		row(modal, 96, "Опыт  +" .. stat.xp .. "      Монеты  +" .. stat.coins, 16)
-		row(modal, 132, "Монстры  " .. stat.mobs .. "      Игроки  " .. stat.players, 16)
-		row(modal, 183, "ДОБЫЧА", 20)
+		row(modal, 60, R.names[stat.zone] .. "   ◆   " .. math.floor(stat.height * R.meters) .. " m", 17)
+		row(modal, 96, "XP  +" .. stat.xp .. "      Coins  +" .. stat.coins, 16)
+		row(modal, 132, "Monsters  " .. stat.mobs .. "      Players  " .. stat.players, 16)
+		row(modal, 183, "LOOT", 20)
 	end
 	local list = Instance.new("ScrollingFrame")
 	list.BackgroundTransparency = 1
@@ -366,7 +366,7 @@ function V.update(s: any, effect: string?, msg: string?)
 	local items = if stat then stat.loot else loot
 	list.CanvasSize = UDim2.fromOffset(0, #items * 40)
 	if #items == 0 then
-		row(list, 0, "Без новых находок", 15)
+		row(list, 0, "No new finds", 15)
 	end
 	for i, it in items do
 		row(
@@ -382,7 +382,7 @@ function V.update(s: any, effect: string?, msg: string?)
 			it
 		)
 	end
-	row(modal, 369, if stat then "В ХАБ" else "×   ПРОПУСТИТЬ", 16, function()
+	row(modal, 369, if stat then "RETURN" else "×   SKIP", 16, function()
 		send(if stat then "dismiss" else "choose", 0)
 	end)
 end

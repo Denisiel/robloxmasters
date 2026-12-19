@@ -242,11 +242,12 @@ for _, sign in { -1, 1 } do
 	line(panel, 340 + sign * 54, 44, 340 + sign * 178, 44, 1, brass, 0.2)
 	box(panel, 336 + sign * 184, 40, 8, 8, brass).Rotation = 45
 end
-local title = label(panel, 92, 94, "БЕЗДУШНЫЕ", 80, white, Enum.Font.GothamBold)
+local title = label(panel, 92, 94, "SOULLESS", 80, white, Enum.Font.GothamBold)
 title.TextStrokeTransparency = 0.66
 title.TextStrokeColor3 = ink
 gradient(title, light, rgb(225, 177, 116), 90)
-local loading = label(panel, 249, 38, "З А Г Р У З К А", 17, light, Enum.Font.GothamMedium)
+label(panel, 187, 28, "H I G H L A N D   H A V E N", 15, brass, Enum.Font.GothamMedium)
+local loading = label(panel, 249, 38, "L O A D I N G", 17, light, Enum.Font.GothamMedium)
 local track = box(panel, 189, 300, 302, 2, brass, 0.74)
 local bar = box(track, 0, 0, 84, 2, light)
 local loop = tweens:Create(
@@ -270,7 +271,7 @@ stroke(button, brass, 2)
 local border = box(button, 5, 5, 308, 60, brass, 1)
 round(border, 4)
 stroke(border, brass, 1).Transparency = 0.6
-local caption = label(button, 0, 70, "И Г Р А Т Ь", 22, light, Enum.Font.GothamBold)
+local caption = label(button, 0, 70, "P L A Y", 22, light, Enum.Font.GothamBold)
 for _, x in { 31, 278 } do
 	box(button, x, 30, 9, 9, brass).Rotation = 45
 end

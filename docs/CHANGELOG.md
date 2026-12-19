@@ -1,3 +1,5 @@
+2026-12-20 · HAVEN-01. [Highland Haven](Haven.md) replaces the expedition prototype with an English hub, smoother movement, Blender geometry and backpack management.
+
 2026-12-14 · INTRO-01. [Загрузка и главное меню](Intro.md) перед первым входом в хаб.
 
 2026-12-14 · EXP-P2-P4. Две локации, общий портал, возврат добычи и очередь, торговля, группа и 3D-превью. [Проверки](Expedition.md).

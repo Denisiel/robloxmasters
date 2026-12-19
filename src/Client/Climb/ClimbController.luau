@@ -66,6 +66,7 @@ local hands: { Hand } = {}
 local leanInput: any = LeanInput.new()
 local rig: Rig? = nil
 local pose: any = nil
+local leanVelocity=vector.zero
 local bodyRotation = CFrame.identity
 local gripCounter = 0
 local lastGripTime: number? = nil
@@ -155,7 +156,8 @@ local function enterHang(current: Rig): ()
 	local look = current.root.CFrame.LookVector
 	local flat = Vector3.new(look.X, 0, look.Z)
 	bodyRotation = if flat.Magnitude > 0 then CFrame.lookAt(Vector3.zero, flat) else CFrame.identity
-	pose = HangPose.new(toVector(current.root.Position))
+	leanVelocity=vector.zero
+ pose = HangPose.new(toVector(current.root.Position))
 	current.humanoid.AutoRotate = false
 	current.humanoid:ChangeState(Enum.HumanoidStateType.Physics)
 end
@@ -296,7 +298,9 @@ local function updateBody(current: Rig, dt: number): ()
 		toVector(workspace.CurrentCamera.CFrame.RightVector)
 	)
 	local speed = SpriteConfig.MOVE_SPEED_FACTOR * current.humanoid.WalkSpeed
-	HangPose.setMoveTarget(pose, direction * SpriteConfig.MOVE_MAX_OFFSET, speed)
+	if Inventory.open or Players.LocalPlayer:GetAttribute("RunModal") then direction=vector.zero end
+ leanVelocity+=(direction-leanVelocity)*(1-math.exp(-20*dt))
+ HangPose.setMoveTarget(pose, leanVelocity * SpriteConfig.MOVE_MAX_OFFSET, speed)
 	local desired = toVector3(HangPose.step(pose, dt))
 	local params = RaycastParams.new()
 	params.FilterType = Enum.RaycastFilterType.Exclude
@@ -339,7 +343,8 @@ local function updateSprites(current: Rig): ()
 end
 
 local function startMantle(_: string, state: Enum.UserInputState): Enum.ContextActionResult
-	local current = rig
+	if Inventory.open or Players.LocalPlayer:GetAttribute("RunModal") then return Enum.ContextActionResult.Sink end
+ local current = rig
 	if not current or not pose or state ~= Enum.UserInputState.Begin then return Enum.ContextActionResult.Pass end
 	if mantle or current.humanoid.Health <= 0 then return Enum.ContextActionResult.Sink end
 	local params = RaycastParams.new()
@@ -450,7 +455,8 @@ local function step(dt: number): ()
 end
 
 local function onDash(_: string, state: Enum.UserInputState): Enum.ContextActionResult
-	local current = rig
+	if Inventory.open or Players.LocalPlayer:GetAttribute("RunModal") then return Enum.ContextActionResult.Sink end
+ local current = rig
 	if state ~= Enum.UserInputState.Begin or current == nil or UserInputService:GetFocusedTextBox() then
 		return Enum.ContextActionResult.Pass
 	end
@@ -466,7 +472,7 @@ local function onDash(_: string, state: Enum.UserInputState): Enum.ContextAction
 	end
 	-- TODO(server): сервер узнает о деше вместе с отпусканием рук.
 	lastDashTime = now
-	Hud.cooldown("Рывок", SpriteConfig.DASH_COOLDOWN)
+	Hud.cooldown("Dash", SpriteConfig.DASH_COOLDOWN)
 	if not mantle then
 		for _, hand in hands do
 			if hand.state == "Gripping" then hand.pressed = false; release(current, hand) end

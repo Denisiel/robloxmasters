@@ -1,12 +1,12 @@
 --!strict
 local R = require(game.ReplicatedStorage.Shared.RunRules)
 local M = require(game.ReplicatedStorage.Shared.Inventory)
-local E = require(script.Parent.Expedition)
+local E = require(script.Parent.Haven)
 local B: any = {}
 local all: any
 local live: any
 local notify: any
-local sites = { sell = Vector3.new(-10, 0, -6), identify = Vector3.new(-10, 0, 6) }
+local sites = E.sites
 local function update(p: Player, msg: string?)
 	local a = all[p]
 	a.s.rev += 1
@@ -23,7 +23,7 @@ function B.unpair(p: Player)
 	local q = a.partner
 	if q and all[q] and all[q].partner == p then
 		all[q].partner = nil
-		update(q, "Напарник вышел из группы")
+		update(q, "Your partner left")
 	end
 	a.partner = nil
 end
@@ -36,7 +36,7 @@ function B.close(p: Player)
 	reset(a)
 	if other and all[other] and all[other].peer == p then
 		reset(all[other])
-		update(other, "Окно закрыто")
+		update(other, "Closed")
 	end
 end
 local function available(p: Player)
@@ -103,12 +103,12 @@ function B.handle(p: Player, a: any, op: string, id: any)
 	local msg = nil
 	if k == "sell" and op == "sell" then
 		local net = R.sale(a.s, id)
-		msg = if net > 0 then "Продано   +" .. net else "Выбери вещи"
+		msg = if net > 0 then "Sold   +" .. net else "Select items"
 	elseif k == "identify" and op == "identify" and type(id) == "number" then
 		local it = M.byId(a.s, id)
 		msg = if R.identify(a.s, it)
 			then M.catalog[it.k].name
-			else "Недостаточно монет или предмет недоступен"
+			else "Insufficient coins or item unavailable"
 	elseif k == "party" and op == "unpair" and a.partner then
 		B.unpair(p)
 		reset(a)
@@ -145,7 +145,7 @@ function B.handle(p: Player, a: any, op: string, id: any)
 			b.partner = p
 			reset(a)
 			reset(b)
-			msg = "Группа собрана"
+			msg = "Party formed"
 		elseif k == "invite" and op == "accept" then
 			for _, side in { a, b } do
 				side.shop = "trade"
@@ -157,8 +157,8 @@ function B.handle(p: Player, a: any, op: string, id: any)
 				a.ready = true
 				if b.ready then
 					msg = if R.trade(a.s, b.s, a.offer, b.offer)
-						then "Обмен завершён"
-						else "Обмен отклонён. Проверь место"
+						then "Trade complete"
+						else "Trade failed. Check free space"
 					reset(a)
 					reset(b)
 				end
@@ -199,12 +199,12 @@ function B.start(sessions: any, send: any, getRoot: any)
 		E.part(model, "Hood", Vector3.new(2.6, 2.6, 2.6), pos + Vector3.new(0, 3.8, 0), coat, false).Shape =
 			Enum.PartType.Ball
 		for _, i in { -1, 1 } do
-			E.part(model, "Eye", Vector3.new(0.15, 0.35, 0.15), pos + Vector3.new(1.22, 3.85, i * 0.35), trim, false).Material =
+			E.part(model, "Eye", Vector3.new(0.15, 0.35, 0.15), pos + Vector3.new(i * 0.35, 3.85, 1.22), trim, false).Material =
 				Enum.Material.Neon
 		end
 		local prompt = Instance.new("ProximityPrompt")
-		prompt.ObjectText = if key == "sell" then "Скупщик" else "Знаток"
-		prompt.ActionText = if key == "sell" then "Продать" else "Опознать"
+		prompt.ObjectText = if key == "sell" then "Merchant" else "Appraiser"
+		prompt.ActionText = if key == "sell" then "Sell" else "Identify"
 		prompt.MaxActivationDistance = 7
 		local anchor = Instance.new("Attachment", body)
 		anchor.Position = Vector3.new(0, 2.1, 0)
