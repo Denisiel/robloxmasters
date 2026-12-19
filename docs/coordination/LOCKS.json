@@ -13,5 +13,23 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
+  },
+  {
+    "id": "7466aaa6-0d72-414b-86c3-db64adbcbc03",
+    "owner": "Denisiel",
+    "task": "FIELD-BAG",
+    "branch": "feature/fieldbag-Denisiel",
+    "paths": [
+      "src/Client",
+      "docs/HANDOFF.md",
+      "docs/CHANGELOG.md",
+      "docs/Haven.md"
+    ],
+    "systems": [
+      "inventory-ui"
+    ],
+    "reason": "Restore spatial backpack in run mode and refine inventory design",
+    "created": "2026-12-19T22:56:36.593084+00:00",
+    "updated": "2026-12-19T22:56:36.593084+00:00"
   }
 ]
