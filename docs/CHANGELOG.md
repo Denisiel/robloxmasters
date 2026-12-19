@@ -1,3 +1,5 @@
+2026-12-20 · HAVEN-UI. English backpack grid, one-click transfers, labeled quick keys and delete confirmation.
+
 2026-12-20 · HAVEN-01. [Highland Haven](Haven.md) replaces the expedition prototype with an English hub, smoother movement, Blender geometry and backpack management.
 
 2026-12-14 · INTRO-01. [Загрузка и главное меню](Intro.md) перед первым входом в хаб.

@@ -6,7 +6,8 @@ The place starts in a single hub. Expedition maps, enemies and the old test stan
 
 - Move with WASD, hold Shift to sprint, use Alt to dash and Space to jump or mantle at a ledge. Hold either mouse button with an empty hand to reach for a grip.
 - Open the backpack with Tab. H takes you to storage. E interacts nearby. Ctrl releases the cursor.
-- Drag items to arrange them or use Auto-pack. Shift-click transfers between storage and backpack. Left and right clicks equip to the corresponding hand. Keys 1–4 swap the assigned item with the item already held in that hand.
+- Click an item in storage mode to move it to the other panel. In the backpack alone, left or right click to equip and click a held item to put it away. Delete requires a second press within 2.5 seconds.
+- Drag items to Quick keys. Click Left or Right under a key to switch its hand. Press 1–4 to swap the item with the one held in that hand. Drag back to the grid to unassign. The grid automatically lays out carried items.
 - T opens trade and P opens party.
 
 ## Assets

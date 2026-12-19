@@ -242,12 +242,12 @@ for _, sign in { -1, 1 } do
 	line(panel, 340 + sign * 54, 44, 340 + sign * 178, 44, 1, brass, 0.2)
 	box(panel, 336 + sign * 184, 40, 8, 8, brass).Rotation = 45
 end
-local title = label(panel, 92, 94, "SOULLESS", 80, white, Enum.Font.GothamBold)
+local title = label(panel, 92, 94, "SOULLESS", 80, white, Enum.Font.FredokaOne)
 title.TextStrokeTransparency = 0.66
 title.TextStrokeColor3 = ink
 gradient(title, light, rgb(225, 177, 116), 90)
-label(panel, 187, 28, "H I G H L A N D   H A V E N", 15, brass, Enum.Font.GothamMedium)
-local loading = label(panel, 249, 38, "L O A D I N G", 17, light, Enum.Font.GothamMedium)
+label(panel, 187, 28, "Highland Haven", 15, brass, Enum.Font.GothamMedium)
+local loading = label(panel, 249, 38, "Loading...", 17, light, Enum.Font.GothamMedium)
 local track = box(panel, 189, 300, 302, 2, brass, 0.74)
 local bar = box(track, 0, 0, 84, 2, light)
 local loop = tweens:Create(
@@ -262,22 +262,15 @@ button.AnchorPoint = v(0.5, 0.5)
 button.Position = px(340, 276)
 button.Size = px(318, 70)
 button.Text = ""
-button.BackgroundColor3 = rgb(43, 34, 28)
+button.BackgroundColor3 = rgb(107, 237, 196)
 button.AutoButtonColor = false
 button.Visible = false
 button.Parent = panel
-round(button, 7)
-stroke(button, brass, 2)
-local border = box(button, 5, 5, 308, 60, brass, 1)
-round(border, 4)
-stroke(border, brass, 1).Transparency = 0.6
-local caption = label(button, 0, 70, "P L A Y", 22, light, Enum.Font.GothamBold)
-for _, x in { 31, 278 } do
-	box(button, x, 30, 9, 9, brass).Rotation = 45
-end
+round(button, 22)
+stroke(button, rgb(174, 255, 226), 3)
+local caption = label(button, 0, 70, "Play", 34, ink, Enum.Font.FredokaOne)
 local function hover(active: boolean)
-	animate(button, 0.18, { BackgroundColor3 = if active then rgb(109, 68, 37) else rgb(43, 34, 28) })
-	animate(caption, 0.18, { TextColor3 = if active then white else light })
+	animate(button, 0.12, { BackgroundColor3 = if active then rgb(162, 255, 218) else rgb(107, 237, 196) })
 end
 button.MouseEnter:Connect(function()
 	hover(true)

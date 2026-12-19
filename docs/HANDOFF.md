@@ -1,5 +1,7 @@
 # Handoff
 
+HAVEN-UI · Denisiel reviews feature/simpleui-Denisiel over feature/haven-Denisiel. [Desktop controls](Haven.md). Check first-time understanding with new players.
+
 HAVEN-01 · Denisiel reviews [Highland Haven](Haven.md) on feature/haven-Denisiel. This hub-only build supersedes the older run and portal notes below. Remaining QA covers multi-client trading and isolated cloud saves.
 
 INTRO-01 · Denisiel проверяет [первый вход](Intro.md) поверх #8. Следующий этап ждёт оценки меню.

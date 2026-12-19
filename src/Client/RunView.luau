@@ -3,8 +3,8 @@ local player = game.Players.LocalPlayer
 local R = require(game.ReplicatedStorage.Shared.RunRules)
 local M = require(game.ReplicatedStorage.Shared.Inventory)
 local V: any = {}
-local gold = Color3.fromRGB(224, 175, 103)
-local cream = Color3.fromRGB(255, 235, 202)
+local gold = Color3.fromRGB(255, 208, 99)
+local cream = Color3.fromRGB(248, 251, 255)
 local modal: Frame
 local banner: TextLabel
 local notice: TextLabel
@@ -19,13 +19,13 @@ local function row(parent: Instance, y: number, str: string, n: number, action: 
 	local b: any = if action then Instance.new("TextButton") else Instance.new("TextLabel")
 	b.Position = UDim2.fromOffset(20, y)
 	b.Size = UDim2.new(1, -40, 0, 34)
-	b.Font = Enum.Font.GothamMedium
+	b.Font = Enum.Font.FredokaOne
 	b.TextColor3 = if action or n >= 20 then gold else cream
 	b.TextSize = n
 	b.Text = str
 	b.TextWrapped = true
 	b.BackgroundTransparency = if action then 0.12 else 1
-	b.BackgroundColor3 = Color3.fromRGB(67, 45, 32)
+	b.BackgroundColor3 = Color3.fromRGB(54, 75, 102)
 	if action then
 		b.Activated:Connect(action)
 		Instance.new("UICorner", b)
@@ -63,9 +63,9 @@ function V.init(callback: any)
 	title = Instance.new("TextLabel")
 	title.TextColor3 = cream
 	title.Size = UDim2.fromScale(1, 1)
-	title.Font = Enum.Font.GothamMedium
+	title.Font = Enum.Font.FredokaOne
 	title.TextSize = 14
-	title.BackgroundColor3 = Color3.fromRGB(28, 21, 19)
+	title.BackgroundColor3 = Color3.fromRGB(34, 49, 72)
 	title.BackgroundTransparency = 0.24
 	title.Parent = marker
 	Instance.new("UICorner", title)
@@ -84,7 +84,7 @@ function V.init(callback: any)
 	modal = Instance.new("Frame")
 	modal.AnchorPoint = Vector2.new(0.5, 0.5)
 	modal.Position = UDim2.fromScale(0.5, 0.5)
-	modal.BackgroundColor3 = Color3.fromRGB(28, 21, 19)
+	modal.BackgroundColor3 = Color3.fromRGB(34, 49, 72)
 	modal.Visible = false
 	modal.Parent = gui
 	rare = row(gui, 146, "", 14)
@@ -189,8 +189,8 @@ local function shop(s: any, msg: string?)
 		field.Size = UDim2.fromOffset(140, 34)
 		field.Text = tostring(data.coins)
 		field.TextSize = 16
-		field.Font = Enum.Font.GothamMedium
-		field.BackgroundColor3 = Color3.fromRGB(54, 40, 31)
+		field.Font = Enum.Font.FredokaOne
+		field.BackgroundColor3 = Color3.fromRGB(26, 38, 57)
 		field.TextColor3 = cream
 		field.Parent = list
 		coinsInput = field
@@ -251,11 +251,7 @@ local function shop(s: any, msg: string?)
 			end
 		end
 		if y == 0 then
-			line(
-				if k == "identify"
-					then "No unidentified items"
-					else "Storage is empty"
-			)
+			line(if k == "identify" then "No unidentified items" else "Storage is empty")
 		end
 	end
 	list.CanvasSize = UDim2.fromOffset(0, y)
