@@ -13,5 +13,26 @@
     "reason": "Environment readiness (Antigravity/Claude): git, gh auth, Python 3.12, rokit tools, Rojo 7.7.1 + Studio plugin. No game/source changes.",
     "created": "2026-12-08T19:37:57.411440+00:00",
     "updated": "2026-12-08T19:40:52.320000+00:00"
+  },
+  {
+    "id": "72e8b650-9f16-4b53-8bb9-1d86fc8e275f",
+    "owner": "Denisiel",
+    "task": "HAVEN-UI",
+    "branch": "feature/simpleui-Denisiel",
+    "paths": [
+      "src/Client",
+      "src/First",
+      "docs/HANDOFF.md",
+      "docs/CHANGELOG.md",
+      "docs/Haven.md"
+    ],
+    "systems": [
+      "inventory-ui",
+      "startup",
+      "hub-ui"
+    ],
+    "reason": "Simplify English menu, backpack and hub UI",
+    "created": "2026-12-19T22:45:35.001493+00:00",
+    "updated": "2026-12-19T22:45:35.001493+00:00"
   }
 ]
